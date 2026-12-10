@@ -10,6 +10,12 @@ import { asset } from "@/lib/asset";
 import { siteJsonLd } from "@/lib/seo";
 import { GA_ID, OG_IMAGE, SITE } from "@/lib/site";
 
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+
+const fontBody = Geist({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const fontDisplay = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700", "800"], display: "swap" });
+const fontCode = Geist_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
+
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
 const TITLE = "4,100+ Free SVG Icons, CSS Loaders & UI Blocks | VectorIcons";
@@ -56,7 +62,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${fontBody.variable} ${fontDisplay.variable} ${fontCode.variable}`}>
       <body className="flex min-h-screen flex-col">
         <JsonLd data={siteJsonLd()} />
         <Script src="https://admin.codelove.in/t.js" strategy="afterInteractive" />

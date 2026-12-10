@@ -18,7 +18,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       </span>
       {!compact && (
         <span className="flex flex-col leading-none">
-          <span className="text-[15px] font-extrabold tracking-tight text-slate-950">
+          <span className="font-heading text-[15px] font-bold tracking-tight text-slate-950">
             Vector<span className="text-blue-600">Icons</span>
           </span>
           <span className="mt-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-slate-400">

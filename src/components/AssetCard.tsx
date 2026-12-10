@@ -7,6 +7,29 @@ import { buildPackIconSvg, buildSvgMarkup } from "@/lib/catalog";
 import type { DesignStyleLevel, StudioAsset } from "@/lib/catalog/types";
 import { IconGlyph, PackIconGlyph } from "./IconGlyph";
 
+function splitName(name: string): [string, string | null] {
+  const m = name.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  return m ? [m[1], m[2]] : [name, null];
+}
+
+function CopyChip({ copied, label, onClick }: { copied: boolean; label: string; onClick: (e: React.MouseEvent) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={`Copy ${label}`}
+      className={`absolute right-2 top-2 z-10 inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold shadow-xs transition lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 ${
+        copied
+          ? "border-emerald-500 bg-emerald-500 text-white lg:opacity-100"
+          : "border-slate-200 bg-white text-slate-600 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+      }`}
+    >
+      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+      <span>{copied ? "Copied" : label}</span>
+    </button>
+  );
+}
+
 export function AssetCard({
   item,
   strokeWidth = 2,
@@ -42,65 +65,28 @@ export function AssetCard({
     }
   };
 
-  if (item.kind === "icon") {
+  const [title, sub] = splitName(item.name);
+  const cardShell =
+    "group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-900/[0.06]";
+
+  if (item.kind === "icon" || item.kind === "pack-icon") {
     return (
-      <div className="group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-2.5 transition hover:border-blue-500 hover:shadow-md hover:shadow-blue-900/5">
-        <div className="flex items-center justify-between gap-1">
-          <span className="truncate font-mono text-[9px] font-semibold uppercase tracking-wider text-slate-400">
-            {item.category}
-          </span>
-          <button
-            type="button"
-            onClick={quickCopy}
-            title="Copy SVG"
-            className="inline-flex h-6 items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 text-[10px] font-semibold text-slate-600 transition hover:border-blue-500 hover:bg-blue-600 hover:text-white"
-          >
-            {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-            <span>{copied ? "Done" : "SVG"}</span>
-          </button>
-        </div>
-
-        <Link href={`/asset/${item.slug}/`} className="my-2.5 grid h-16 place-items-center rounded-xl bg-slate-50/70 transition group-hover:bg-blue-50/40">
-          <IconGlyph nodes={item.nodes} size={36} strokeWidth={strokeWidth} color={color} styleLevel={styleLevel} />
+      <div className={cardShell}>
+        <CopyChip copied={copied} label="SVG" onClick={quickCopy} />
+        <Link
+          href={`/asset/${item.slug}/`}
+          className="grid h-24 place-items-center bg-[radial-gradient(circle_at_center,_#f8fafc,_#f1f5f9)] transition group-hover:bg-[radial-gradient(circle_at_center,_#ffffff,_#eff6ff)] sm:h-28"
+        >
+          {item.kind === "icon" ? (
+            <IconGlyph nodes={item.nodes} size={40} strokeWidth={strokeWidth} color={color} styleLevel={styleLevel} />
+          ) : (
+            <PackIconGlyph item={item} size={46} />
+          )}
         </Link>
 
-        <Link href={`/asset/${item.slug}/`} className="flex items-center justify-between gap-1">
-          <span className="truncate text-[11.5px] font-semibold text-slate-800 group-hover:text-blue-700">
-            {item.name}
-          </span>
-          <ArrowUpRight className="h-3 w-3 shrink-0 text-slate-300 group-hover:text-blue-600" />
-        </Link>
-      </div>
-    );
-  }
-
-  if (item.kind === "pack-icon") {
-    return (
-      <div className="group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-2.5 transition hover:border-blue-500 hover:shadow-md hover:shadow-blue-900/5">
-        <div className="flex items-center justify-between gap-1">
-          <span className="truncate rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-blue-700">
-            {item.category}
-          </span>
-          <button
-            type="button"
-            onClick={quickCopy}
-            title="Copy SVG"
-            className="inline-flex h-6 items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 text-[10px] font-semibold text-slate-600 transition hover:border-blue-500 hover:bg-blue-600 hover:text-white"
-          >
-            {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-            <span>{copied ? "Done" : "SVG"}</span>
-          </button>
-        </div>
-
-        <Link href={`/asset/${item.slug}/`} className="my-2.5 grid h-16 place-items-center rounded-xl bg-slate-50/70 transition group-hover:bg-blue-50/40">
-          <PackIconGlyph item={item} size={40} />
-        </Link>
-
-        <Link href={`/asset/${item.slug}/`} className="flex items-center justify-between gap-1">
-          <span className="truncate text-[11.5px] font-semibold text-slate-800 group-hover:text-blue-700">
-            {item.name}
-          </span>
-          <ArrowUpRight className="h-3 w-3 shrink-0 text-slate-300 group-hover:text-blue-600" />
+        <Link href={`/asset/${item.slug}/`} className="block border-t border-slate-100 px-3 py-2.5">
+          <span className="block truncate text-[13px] font-semibold text-slate-900 group-hover:text-blue-700">{title}</span>
+          <span className="mt-0.5 block truncate text-[11px] text-slate-500">{sub ?? item.category}</span>
         </Link>
       </div>
     );
@@ -108,25 +94,13 @@ export function AssetCard({
 
   if (item.kind === "loader") {
     return (
-      <div className="group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-blue-400 hover:shadow-md hover:shadow-blue-900/5">
+      <div className={cardShell}>
         <style dangerouslySetInnerHTML={{ __html: item.cssTemplate }} />
-        <div className="flex items-center justify-between gap-1.5">
-          <span className="truncate rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-slate-500">
-            CSS
-          </span>
-          <button
-            type="button"
-            onClick={quickCopy}
-            className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 text-[10.5px] font-semibold text-slate-600 transition hover:border-blue-500 hover:bg-blue-600 hover:text-white"
-          >
-            {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-            <span>{copied ? "Copied" : "CSS"}</span>
-          </button>
-        </div>
+        <CopyChip copied={copied} label="CSS" onClick={quickCopy} />
 
         <Link
           href={`/asset/${item.slug}/`}
-          className="my-3 grid h-24 place-items-center rounded-xl border border-slate-100 bg-slate-50/70"
+          className="grid h-28 place-items-center bg-[radial-gradient(circle_at_center,_#f8fafc,_#f1f5f9)]"
           style={
             {
               "--c": item.defaultColor,
@@ -137,39 +111,30 @@ export function AssetCard({
           dangerouslySetInnerHTML={{ __html: item.html }}
         />
 
-        <Link href={`/asset/${item.slug}/`} className="block">
-          <div className="truncate text-xs font-bold text-slate-900 group-hover:text-blue-700">{item.name}</div>
-          <div className="mt-0.5 font-mono text-[10px] text-slate-400">{item.variantLabel}</div>
+        <Link href={`/asset/${item.slug}/`} className="block border-t border-slate-100 px-3 py-2.5">
+          <div className="truncate text-[13px] font-semibold text-slate-900 group-hover:text-blue-700">{title}</div>
+          <div className="mt-0.5 truncate text-[11px] text-slate-500">{item.variantLabel}</div>
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-blue-400 hover:shadow-md hover:shadow-blue-900/5">
-      <div className="flex items-center justify-between gap-1.5">
-        <span className="truncate rounded-md bg-blue-50 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-blue-700">
-          {item.family}
-        </span>
-        <button
-          type="button"
-          onClick={quickCopy}
-          className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 text-[10.5px] font-semibold text-slate-600 transition hover:border-blue-500 hover:bg-blue-600 hover:text-white"
-        >
-          {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-          <span>{copied ? "Copied" : "HTML"}</span>
-        </button>
-      </div>
+    <div className={cardShell}>
+      <CopyChip copied={copied} label="HTML" onClick={quickCopy} />
 
       <Link
         href={`/asset/${item.slug}/`}
-        className="my-3 grid min-h-[112px] place-items-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50/70 p-3"
+        className="grid min-h-[140px] place-items-center overflow-hidden bg-[radial-gradient(circle_at_center,_#f8fafc,_#f1f5f9)] p-4 pt-10"
         dangerouslySetInnerHTML={{ __html: item.previewHtml }}
       />
 
-      <Link href={`/asset/${item.slug}/`} className="flex items-center justify-between gap-1.5">
-        <span className="truncate text-xs font-bold text-slate-900 group-hover:text-blue-700">{item.name}</span>
-        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-300 group-hover:text-blue-600" />
+      <Link href={`/asset/${item.slug}/`} className="flex items-center justify-between gap-2 border-t border-slate-100 px-3.5 py-3">
+        <span className="min-w-0">
+          <span className="block truncate text-[13px] font-semibold text-slate-900 group-hover:text-blue-700">{item.name}</span>
+          <span className="mt-0.5 block truncate text-[11px] text-slate-500">{item.family}</span>
+        </span>
+        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition group-hover:text-blue-600" />
       </Link>
     </div>
   );
