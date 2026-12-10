@@ -22,7 +22,7 @@ export const OG_IMAGE = {
   alt: "VectorIcons by CodeLove: 3,220+ SVG Icons, CSS Loaders & UI Components",
 } as const;
 
-export const GA_ID: string = "";
+export const GA_ID: string = "G-TC3V6TV1C1";
 
 export const NAV_LINKS = [
   { label: "All Assets", href: "/" },
