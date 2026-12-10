@@ -1,0 +1,232 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Search, SlidersHorizontal } from "lucide-react";
+import { ALL_ASSETS, CATEGORIES, COMPONENT_ASSETS, ICON_ASSETS, LOADER_ASSETS, type IconFrameMode } from "@/lib/catalog";
+import type { AssetKind } from "@/lib/catalog/types";
+import { AssetCard } from "./AssetCard";
+import { CustomSelect } from "./CustomSelect";
+
+const PAGE_SIZE = 60;
+const COLOR_OPTIONS = [
+  { value: "#0f172a", label: "Slate Ink (#0F172A)" },
+  { value: "#2563eb", label: "Blueprint Blue (#2563EB)" },
+  { value: "#059669", label: "Emerald (#059669)" },
+  { value: "#7c3aed", label: "Violet (#7C3AED)" },
+  { value: "#d97706", label: "Amber (#D97706)" },
+  { value: "#e11d48", label: "Crimson (#E11D48)" },
+];
+
+export function AssetExplorer({
+  initialKind = "all",
+  initialCategory = "all",
+  title = `Explore ${ALL_ASSETS.length.toLocaleString("en-US")}+ Free Icons, Loaders & UI Blocks`,
+}: {
+  initialKind?: AssetKind | "all";
+  initialCategory?: string;
+  title?: string;
+}) {
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState<AssetKind | "all">(initialKind);
+  const [category, setCategory] = useState(initialCategory);
+  const [stroke, setStroke] = useState(2);
+  const [color, setColor] = useState("#0f172a");
+  const [frame, setFrame] = useState<IconFrameMode>("bare");
+  const [limit, setLimit] = useState(PAGE_SIZE);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ALL_ASSETS.filter((item) => {
+      if (kind !== "all" && item.kind !== kind) return false;
+      if (category !== "all" && item.category !== category) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.slug.includes(q) ||
+        item.category.includes(q) ||
+        item.tags.some((t) => t.includes(q))
+      );
+    });
+  }, [query, kind, category]);
+
+  const visible = filtered.slice(0, limit);
+
+  const handleKindChange = (next: AssetKind | "all") => {
+    setKind(next);
+    setCategory("all");
+    setLimit(PAGE_SIZE);
+  };
+
+  return (
+    <section id="explorer" className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-blue-600">
+            Interactive Workbench
+          </span>
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+            {title}
+          </h2>
+        </div>
+        <p className="font-mono text-xs font-semibold text-slate-500">
+          Showing {visible.length.toLocaleString("en-US")} of {filtered.length.toLocaleString("en-US")} matching assets
+        </p>
+      </div>
+
+      {/* Type switch + Search + Custom Dropdowns */}
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
+        <div className="grid gap-3 lg:grid-cols-12">
+          <div className="relative lg:col-span-5">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setLimit(PAGE_SIZE);
+              }}
+              placeholder="Search arrows, spinners, buttons, database, shield..."
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:col-span-7">
+            <CustomSelect
+              value={category}
+              onChange={(v) => {
+                setCategory(v);
+                setLimit(PAGE_SIZE);
+              }}
+              options={[
+                { value: "all", label: "All Categories", meta: `${ALL_ASSETS.length}` },
+                ...CATEGORIES.map((c) => ({ value: c.slug, label: c.label })),
+              ]}
+            />
+            <CustomSelect
+              value={color}
+              onChange={setColor}
+              options={COLOR_OPTIONS}
+            />
+            <CustomSelect
+              value={frame}
+              onChange={(v) => setFrame(v as IconFrameMode)}
+              options={[
+                { value: "bare", label: "Frame: Bare" },
+                { value: "square", label: "Frame: Tile" },
+                { value: "circle", label: "Frame: Circle" },
+                { value: "tinted", label: "Frame: Tinted" },
+              ]}
+            />
+            <CustomSelect
+              value={String(stroke)}
+              onChange={(v) => setStroke(Number(v))}
+              options={[
+                { value: "1.25", label: "Stroke: 1.25px" },
+                { value: "1.5", label: "Stroke: 1.5px" },
+                { value: "2", label: "Stroke: 2.0px" },
+                { value: "2.5", label: "Stroke: 2.5px" },
+              ]}
+            />
+          </div>
+        </div>
+
+        {/* Horizontal scrollable Asset Kind + Quick Category Pills */}
+        <div className="mt-3 flex items-center gap-2 overflow-x-auto border-t border-slate-100 pt-3 pb-1">
+          <span className="inline-flex shrink-0 items-center gap-1 pr-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <SlidersHorizontal className="h-3 w-3" />
+            Type:
+          </span>
+          {(
+            [
+              ["all", `All (${ALL_ASSETS.length.toLocaleString("en-US")})`],
+              ["icon", `SVG Icons (${ICON_ASSETS.length.toLocaleString("en-US")})`],
+              ["loader", `CSS Loaders (${LOADER_ASSETS.length.toLocaleString("en-US")})`],
+              ["component", `UI Blocks (${COMPONENT_ASSETS.length.toLocaleString("en-US")})`],
+            ] as const
+          ).map(([val, label]) => (
+            <button
+              key={val}
+              type="button"
+              onClick={() => handleKindChange(val)}
+              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                kind === val
+                  ? "bg-slate-950 text-white"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+
+          {CATEGORIES.filter((c) => kind === "all" || c.kind === kind)
+            .slice(0, 10)
+            .map((cat) => (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => {
+                  setCategory(cat.slug);
+                  setLimit(PAGE_SIZE);
+                }}
+                className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                  category === cat.slug
+                    ? "border-blue-600 bg-blue-50 text-blue-700"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+        </div>
+      </div>
+
+      {/* Cards Grid: 2 columns on mobile for Loaders/Icons, 1 on small Components, up to 5 on desktop */}
+      {visible.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+          <p className="text-sm font-bold text-slate-900">No assets matched &ldquo;{query}&rdquo;</p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setKind("all");
+              setCategory("all");
+            }}
+            className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <div
+          className={`mt-6 grid gap-3 sm:gap-4 ${
+            kind === "component"
+              ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+          }`}
+        >
+          {visible.map((item) => (
+            <AssetCard
+              key={item.slug}
+              item={item}
+              strokeWidth={stroke}
+              color={color}
+              frame={frame}
+            />
+          ))}
+        </div>
+      )}
+
+      {visible.length < filtered.length && (
+        <div className="mt-8 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setLimit((n) => n + PAGE_SIZE)}
+            className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-xs font-bold text-slate-900 shadow-xs transition hover:border-blue-500 hover:text-blue-700"
+          >
+            Load More ({(filtered.length - visible.length).toLocaleString("en-US")} remaining)
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
