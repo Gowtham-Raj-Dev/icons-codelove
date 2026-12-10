@@ -12,7 +12,7 @@ import { GA_ID, OG_IMAGE, SITE } from "@/lib/site";
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
-const TITLE = "VectorIcons: 3,212+ Free SVG Icons, CSS Loaders & UI Blocks";
+const TITLE = "4,100+ Free SVG Icons, CSS Loaders & UI Blocks | VectorIcons";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -59,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="flex min-h-screen flex-col">
         <JsonLd data={siteJsonLd()} />
+        <Script src="https://admin.codelove.in/t.js" strategy="afterInteractive" />
         {ADSENSE_CLIENT && <AdSenseScript client={ADSENSE_CLIENT} />}
         {GA_ID && (
           <>
