@@ -1,32 +1,27 @@
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-900 shadow-xs ring-1 ring-slate-900/10">
-        <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden="true">
-          <rect
-            x="10"
-            y="10"
-            width="44"
-            height="44"
-            rx="10"
-            fill="none"
-            stroke="#38bdf8"
-            strokeWidth="2"
-            strokeDasharray="4 4"
-            opacity="0.7"
-          />
-          <path d="M18 44 C18 28, 30 18, 46 18" fill="none" stroke="#ffffff" strokeWidth="3.8" strokeLinecap="round" />
-          <line x1="18" y1="20" x2="44" y2="20" stroke="#93c5fd" strokeWidth="2.2" strokeLinecap="round" />
-          <rect x="13" y="39" width="9" height="9" rx="2.5" fill="#2563eb" stroke="#ffffff" strokeWidth="2" />
-          <rect x="41" y="13" width="9" height="9" rx="2.5" fill="#2563eb" stroke="#ffffff" strokeWidth="2" />
+      <span className="grid h-9 w-9 shrink-0 place-items-center">
+        <svg viewBox="0 0 64 64" className="h-9 w-9" aria-hidden="true">
+          <defs>
+            <linearGradient id="viLogoBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#2563eb" />
+              <stop offset="100%" stopColor="#1d4ed8" />
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#viLogoBg)" />
+          <path d="M32 13 L50 31 L42 48 L22 48 L14 31 Z" fill="#ffffff" />
+          <line x1="32" y1="13" x2="32" y2="33" stroke="#1e3a8a" strokeWidth="3.6" strokeLinecap="round" />
+          <circle cx="32" cy="34" r="4.5" fill="#2563eb" />
+          <rect x="20" y="49" width="24" height="5" rx="2.5" fill="#93c5fd" />
         </svg>
       </span>
       {!compact && (
         <span className="flex flex-col leading-none">
-          <span className="text-[15px] font-bold tracking-tight text-slate-900">
+          <span className="text-[15px] font-extrabold tracking-tight text-slate-950">
             Vector<span className="text-blue-600">Icons</span>
           </span>
-          <span className="mt-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-slate-400">
+          <span className="mt-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-slate-400">
             by CodeLove
           </span>
         </span>

@@ -2,12 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { ALL_ASSETS, CATEGORIES, COMPONENT_ASSETS, ICON_ASSETS, LOADER_ASSETS, type IconFrameMode } from "@/lib/catalog";
-import type { AssetKind } from "@/lib/catalog/types";
+import {
+  ALL_ASSETS,
+  CATEGORIES,
+  COMPONENT_ASSETS,
+  CUSTOM_PACK_ICONS,
+  ICON_ASSETS,
+  LOADER_ASSETS,
+} from "@/lib/catalog";
+import type { AssetKind, DesignStyleLevel } from "@/lib/catalog/types";
 import { AssetCard } from "./AssetCard";
 import { CustomSelect } from "./CustomSelect";
 
-const PAGE_SIZE = 60;
+const PAGE_SIZE = 72;
 const COLOR_OPTIONS = [
   { value: "#0f172a", label: "Slate Ink (#0F172A)" },
   { value: "#2563eb", label: "Blueprint Blue (#2563EB)" },
@@ -20,7 +27,7 @@ const COLOR_OPTIONS = [
 export function AssetExplorer({
   initialKind = "all",
   initialCategory = "all",
-  title = `Explore ${ALL_ASSETS.length.toLocaleString("en-US")}+ Free Icons, Loaders & UI Blocks`,
+  title = `Explore ${ALL_ASSETS.length.toLocaleString("en-US")}+ Free Icons, Multi-Style Packs & UI Blocks`,
 }: {
   initialKind?: AssetKind | "all";
   initialCategory?: string;
@@ -31,7 +38,7 @@ export function AssetExplorer({
   const [category, setCategory] = useState(initialCategory);
   const [stroke, setStroke] = useState(2);
   const [color, setColor] = useState("#0f172a");
-  const [frame, setFrame] = useState<IconFrameMode>("bare");
+  const [styleLevel, setStyleLevel] = useState<DesignStyleLevel>("outline");
   const [limit, setLimit] = useState(PAGE_SIZE);
 
   const filtered = useMemo(() => {
@@ -62,18 +69,18 @@ export function AssetExplorer({
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-blue-600">
-            Interactive Workbench
+            Command Asset Matrix
           </span>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
             {title}
           </h2>
         </div>
         <p className="font-mono text-xs font-semibold text-slate-500">
-          Showing {visible.length.toLocaleString("en-US")} of {filtered.length.toLocaleString("en-US")} matching assets
+          Showing {visible.length.toLocaleString("en-US")} of {filtered.length.toLocaleString("en-US")} assets
         </p>
       </div>
 
-      {/* Type switch + Search + Custom Dropdowns */}
+      {/* Sticky Full-Width Command Dock */}
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
         <div className="grid gap-3 lg:grid-cols-12">
           <div className="relative lg:col-span-5">
@@ -85,7 +92,7 @@ export function AssetExplorer({
                 setQuery(e.target.value);
                 setLimit(PAGE_SIZE);
               }}
-              placeholder="Search arrows, spinners, buttons, database, shield..."
+              placeholder="Search isometric, gradient, duotone, arrows, spinners, buttons..."
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
             />
           </div>
@@ -98,24 +105,26 @@ export function AssetExplorer({
                 setLimit(PAGE_SIZE);
               }}
               options={[
-                { value: "all", label: "All Categories", meta: `${ALL_ASSETS.length}` },
+                { value: "all", label: "All Collections", meta: `${ALL_ASSETS.length}` },
                 ...CATEGORIES.map((c) => ({ value: c.slug, label: c.label })),
+              ]}
+            />
+            <CustomSelect
+              value={styleLevel}
+              onChange={(v) => setStyleLevel(v as DesignStyleLevel)}
+              options={[
+                { value: "outline", label: "Level: Outline" },
+                { value: "duotone", label: "Level: Duotone" },
+                { value: "solid", label: "Level: Solid Block" },
+                { value: "squircle", label: "Level: Gradient App" },
+                { value: "brutal", label: "Level: Neobrutal" },
+                { value: "terminal", label: "Level: Terminal Neon" },
               ]}
             />
             <CustomSelect
               value={color}
               onChange={setColor}
               options={COLOR_OPTIONS}
-            />
-            <CustomSelect
-              value={frame}
-              onChange={(v) => setFrame(v as IconFrameMode)}
-              options={[
-                { value: "bare", label: "Frame: Bare" },
-                { value: "square", label: "Frame: Tile" },
-                { value: "circle", label: "Frame: Circle" },
-                { value: "tinted", label: "Frame: Tinted" },
-              ]}
             />
             <CustomSelect
               value={String(stroke)}
@@ -130,18 +139,19 @@ export function AssetExplorer({
           </div>
         </div>
 
-        {/* Horizontal scrollable Asset Kind + Quick Category Pills */}
+        {/* Horizontal scrollable Kind + Style Pack Pills */}
         <div className="mt-3 flex items-center gap-2 overflow-x-auto border-t border-slate-100 pt-3 pb-1">
           <span className="inline-flex shrink-0 items-center gap-1 pr-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             <SlidersHorizontal className="h-3 w-3" />
-            Type:
+            Suite:
           </span>
           {(
             [
               ["all", `All (${ALL_ASSETS.length.toLocaleString("en-US")})`],
-              ["icon", `SVG Icons (${ICON_ASSETS.length.toLocaleString("en-US")})`],
-              ["loader", `CSS Loaders (${LOADER_ASSETS.length.toLocaleString("en-US")})`],
-              ["component", `UI Blocks (${COMPONENT_ASSETS.length.toLocaleString("en-US")})`],
+              ["pack-icon", `Multi-Style Packs (${CUSTOM_PACK_ICONS.length})`],
+              ["icon", `Vector Icons (${ICON_ASSETS.length.toLocaleString("en-US")})`],
+              ["loader", `CSS Loaders (${LOADER_ASSETS.length})`],
+              ["component", `UI Blocks (${COMPONENT_ASSETS.length})`],
             ] as const
           ).map(([val, label]) => (
             <button
@@ -159,7 +169,7 @@ export function AssetExplorer({
           ))}
 
           {CATEGORIES.filter((c) => kind === "all" || c.kind === kind)
-            .slice(0, 10)
+            .slice(0, 12)
             .map((cat) => (
               <button
                 key={cat.slug}
@@ -180,7 +190,7 @@ export function AssetExplorer({
         </div>
       </div>
 
-      {/* Cards Grid: 2 columns on mobile for Loaders/Icons, 1 on small Components, up to 5 on desktop */}
+      {/* Cards Bento Matrix */}
       {visible.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
           <p className="text-sm font-bold text-slate-900">No assets matched &ldquo;{query}&rdquo;</p>
@@ -198,10 +208,10 @@ export function AssetExplorer({
         </div>
       ) : (
         <div
-          className={`mt-6 grid gap-3 sm:gap-4 ${
+          className={`mt-6 grid gap-3 sm:gap-3.5 ${
             kind === "component"
               ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-              : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+              : "grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6"
           }`}
         >
           {visible.map((item) => (
@@ -210,7 +220,7 @@ export function AssetExplorer({
               item={item}
               strokeWidth={stroke}
               color={color}
-              frame={frame}
+              styleLevel={styleLevel}
             />
           ))}
         </div>

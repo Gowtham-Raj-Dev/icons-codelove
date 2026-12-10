@@ -5,14 +5,14 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, Check, Copy, Download } from "lucide-react";
 import {
   buildIconReactJsx,
-  buildIconVueSfc,
+  buildPackIconSvg,
+  buildPackReactJsx,
   buildSvgDataUri,
   buildSvgMarkup,
-  type IconFrameMode,
 } from "@/lib/catalog";
-import type { StudioAsset } from "@/lib/catalog/types";
-import { IconGlyph } from "./IconGlyph";
+import type { DesignStyleLevel, StudioAsset } from "@/lib/catalog/types";
 import { CustomSelect } from "./CustomSelect";
+import { IconGlyph, PackIconGlyph } from "./IconGlyph";
 
 function downloadText(text: string, filename: string, mime: string) {
   const blob = new Blob([text], { type: mime });
@@ -56,28 +56,40 @@ export function AssetDetailStudio({
   const [color, setColor] = useState(
     assetItem.kind === "loader"
       ? assetItem.defaultColor
-      : assetItem.kind === "component"
+      : assetItem.kind === "component" || assetItem.kind === "pack-icon"
         ? assetItem.accent
         : "#0f172a"
   );
   const [stroke, setStroke] = useState(2);
   const [size, setSize] = useState(48);
-  const [frame, setFrame] = useState<IconFrameMode>("bare");
+  const [styleLevel, setStyleLevel] = useState<DesignStyleLevel>("outline");
   const [speed, setSpeed] = useState(assetItem.kind === "loader" ? assetItem.defaultSpeed : 1);
   const [tab, setTab] = useState<"primary" | "secondary" | "tertiary">("primary");
   const [copied, setCopied] = useState(false);
 
   const codeSnippets = useMemo(() => {
     if (assetItem.kind === "icon") {
-      const svg = buildSvgMarkup(assetItem, { size, strokeWidth: stroke, color, frame });
+      const svg = buildSvgMarkup(assetItem, { size, strokeWidth: stroke, color, styleLevel });
       return {
-        labels: ["SVG", "React JSX", "Vue / Data URI"] as const,
+        labels: ["SVG", "React JSX", "CSS Data URI"] as const,
         code:
           tab === "primary"
             ? svg
             : tab === "secondary"
-              ? buildIconReactJsx(assetItem, { size, strokeWidth: stroke, color, frame })
-              : `${buildIconVueSfc(assetItem, { size, strokeWidth: stroke, color, frame })}\n\n/* CSS Data URI */\nbackground-image: ${buildSvgDataUri(svg)};`,
+              ? buildIconReactJsx(assetItem, { size, strokeWidth: stroke, color, styleLevel })
+              : `background-image: ${buildSvgDataUri(svg)};`,
+      };
+    }
+    if (assetItem.kind === "pack-icon") {
+      const svg = buildPackIconSvg(assetItem, size);
+      return {
+        labels: ["SVG", "React JSX", "CSS Data URI"] as const,
+        code:
+          tab === "primary"
+            ? svg
+            : tab === "secondary"
+              ? buildPackReactJsx(assetItem)
+              : `background-image: ${buildSvgDataUri(svg)};`,
       };
     }
     if (assetItem.kind === "loader") {
@@ -101,7 +113,7 @@ export function AssetDetailStudio({
             ? assetItem.reactJsx
             : assetItem.previewHtml,
     };
-  }, [assetItem, tab, size, stroke, color, frame, speed]);
+  }, [assetItem, tab, size, stroke, color, styleLevel, speed]);
 
   const handleCopy = async () => {
     try {
@@ -171,11 +183,15 @@ export function AssetDetailStudio({
               {assetItem.kind === "icon" && (
                 <IconGlyph
                   nodes={assetItem.nodes}
-                  size={Math.max(72, Math.min(160, size * 2))}
+                  size={Math.max(88, Math.min(160, size * 2))}
                   strokeWidth={stroke}
                   color={surface === "dark" && color === "#0f172a" ? "#ffffff" : color}
-                  frame={frame}
+                  styleLevel={styleLevel}
                 />
+              )}
+
+              {assetItem.kind === "pack-icon" && (
+                <PackIconGlyph item={assetItem} size={136} />
               )}
 
               {assetItem.kind === "loader" && (
@@ -200,33 +216,37 @@ export function AssetDetailStudio({
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div>
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">Color</span>
-                <div className="mt-1.5 flex items-center gap-1.5">
-                  {["#0f172a", "#2563eb", "#059669", "#7c3aed", "#d97706", "#e11d48"].map((hex) => (
-                    <button
-                      key={hex}
-                      type="button"
-                      aria-label={`Color ${hex}`}
-                      onClick={() => setColor(hex)}
-                      className={`h-6 w-6 rounded-full border-2 ${color === hex ? "border-blue-600 scale-110" : "border-white shadow-2xs"}`}
-                      style={{ backgroundColor: hex }}
-                    />
-                  ))}
+              {(assetItem.kind === "icon" || assetItem.kind === "loader") && (
+                <div>
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">Color</span>
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    {["#0f172a", "#2563eb", "#059669", "#7c3aed", "#d97706", "#e11d48"].map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        aria-label={`Color ${hex}`}
+                        onClick={() => setColor(hex)}
+                        className={`h-6 w-6 rounded-full border-2 ${color === hex ? "border-blue-600 scale-110" : "border-white shadow-2xs"}`}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {assetItem.kind === "icon" && (
                 <>
                   <CustomSelect
-                    label="Frame"
-                    value={frame}
-                    onChange={(v) => setFrame(v as IconFrameMode)}
+                    label="Design Level"
+                    value={styleLevel}
+                    onChange={(v) => setStyleLevel(v as DesignStyleLevel)}
                     options={[
-                      { value: "bare", label: "Bare Vector" },
-                      { value: "square", label: "White Tile" },
-                      { value: "circle", label: "Circle Badge" },
-                      { value: "tinted", label: "Tinted Pill" },
+                      { value: "outline", label: "Outline Stroke" },
+                      { value: "duotone", label: "Duotone Layer" },
+                      { value: "solid", label: "Solid Block" },
+                      { value: "squircle", label: "Gradient App" },
+                      { value: "brutal", label: "Neobrutal Offset" },
+                      { value: "terminal", label: "Terminal Neon" },
                     ]}
                   />
                   <div>
@@ -316,17 +336,17 @@ export function AssetDetailStudio({
               {codeSnippets.code}
             </pre>
 
-            {assetItem.kind === "icon" && (
+            {(assetItem.kind === "icon" || assetItem.kind === "pack-icon") && (
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() =>
-                    downloadText(
-                      buildSvgMarkup(assetItem, { size, strokeWidth: stroke, color, frame }),
-                      `${assetItem.slug}.svg`,
-                      "image/svg+xml"
-                    )
-                  }
+                  onClick={() => {
+                    const svgText =
+                      assetItem.kind === "icon"
+                        ? buildSvgMarkup(assetItem, { size, strokeWidth: stroke, color, styleLevel })
+                        : buildPackIconSvg(assetItem, size);
+                    downloadText(svgText, `${assetItem.slug}.svg`, "image/svg+xml");
+                  }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-600"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -336,13 +356,13 @@ export function AssetDetailStudio({
                   <button
                     key={px}
                     type="button"
-                    onClick={() =>
-                      downloadPng(
-                        buildSvgMarkup(assetItem, { size: px, strokeWidth: stroke, color, frame }),
-                        `${assetItem.slug}-${px}px.png`,
-                        px
-                      )
-                    }
+                    onClick={() => {
+                      const svgText =
+                        assetItem.kind === "icon"
+                          ? buildSvgMarkup(assetItem, { size: px, strokeWidth: stroke, color, styleLevel })
+                          : buildPackIconSvg(assetItem, px);
+                      downloadPng(svgText, `${assetItem.slug}-${px}px.png`, px);
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:border-blue-400"
                   >
                     <Download className="h-3.5 w-3.5" />
@@ -367,6 +387,8 @@ export function AssetDetailStudio({
               >
                 {r.kind === "icon" ? (
                   <IconGlyph nodes={r.nodes} size={28} color="#0f172a" />
+                ) : r.kind === "pack-icon" ? (
+                  <PackIconGlyph item={r} size={30} />
                 ) : (
                   <span className="rounded-md bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-blue-700">
                     {r.kind}

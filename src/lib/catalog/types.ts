@@ -1,6 +1,14 @@
-export type AssetKind = "icon" | "loader" | "component";
+export type AssetKind = "icon" | "pack-icon" | "loader" | "component";
 
 export type SvgNodeTuple = [string, Record<string, string | number>];
+
+export type DesignStyleLevel =
+  | "outline"
+  | "duotone"
+  | "solid"
+  | "squircle"
+  | "brutal"
+  | "terminal";
 
 export interface IconAsset {
   kind: "icon";
@@ -8,6 +16,19 @@ export interface IconAsset {
   name: string;
   category: string;
   nodes: SvgNodeTuple[];
+  tags: string[];
+}
+
+export interface CustomPackIconAsset {
+  kind: "pack-icon";
+  slug: string;
+  name: string;
+  category: "duotone" | "solid" | "isometric" | "gradient" | "geometric" | "pixel";
+  styleLabel: string;
+  accent: string;
+  accent2: string;
+  svgBody: string; // clean inner SVG content on 0..24 or 0..32 viewBox
+  viewBox: string;
   tags: string[];
 }
 
@@ -38,7 +59,7 @@ export interface UiComponentAsset {
   tags: string[];
 }
 
-export type StudioAsset = IconAsset | LoaderAsset | UiComponentAsset;
+export type StudioAsset = IconAsset | CustomPackIconAsset | LoaderAsset | UiComponentAsset;
 
 export interface CategoryMeta {
   slug: string;

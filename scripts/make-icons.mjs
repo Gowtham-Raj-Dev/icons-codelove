@@ -7,51 +7,39 @@ import sharp from "sharp";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUB = path.join(ROOT, "public");
 
-// Architectural blueprint vector pen + bezier anchor mark
+// High-contrast chunky vector nib + anchor mark (razor-sharp at 16x16)
 const mark = `
-  <rect x="10" y="10" width="44" height="44" rx="10" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.65"/>
-  <path d="M18 44 C18 28, 30 18, 46 18" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
-  <line x1="18" y1="20" x2="44" y2="20" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/>
-  <rect x="14" y="40" width="8" height="8" rx="2" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
-  <rect x="42" y="14" width="8" height="8" rx="2" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
-  <circle cx="18" cy="20" r="3" fill="#ffffff"/>
+  <defs>
+    <linearGradient id="viBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#viBg)"/>
+  <!-- Bold vector pen nib silhouette -->
+  <path d="M32 13 L50 31 L42 48 L22 48 L14 31 Z" fill="#ffffff"/>
+  <line x1="32" y1="13" x2="32" y2="33" stroke="#1e3a8a" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="32" cy="34" r="4.5" fill="#2563eb"/>
+  <rect x="20" y="49" width="24" height="5" rx="2.5" fill="#93c5fd"/>
 `;
 
-const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0f172a" />
-  ${mark}
-</svg>`;
+const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${mark}</svg>`;
 
 const maskableSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#0f172a" />
+  <rect width="64" height="64" fill="#1d4ed8"/>
   <g transform="translate(8 8) scale(0.75)">${mark}</g>
 </svg>`;
 
 const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.3" fill="#cbd5e1"/>
-    </pattern>
-  </defs>
   <rect width="1200" height="630" fill="#f8fafc"/>
-  <rect width="1200" height="630" fill="url(#dots)"/>
   <g transform="translate(76 74)">
-    <rect width="72" height="72" rx="16" fill="#0f172a"/>
-    <g transform="translate(4 4)">${mark}</g>
-    <text x="96" y="48" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="800" fill="#0f172a">VectorIcons</text>
+    <g transform="scale(1.15)">${mark}</g>
+    <text x="98" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" fill="#0f172a">VectorIcons</text>
   </g>
-  <text x="1124" y="120" text-anchor="end" font-family="Consolas, monospace" font-size="22" font-weight="700" fill="#2563eb">icons.codelove.in</text>
-  <text x="76" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="800" fill="#0f172a" letter-spacing="-1.5">3,220+ Free SVG Icons,</text>
-  <text x="76" y="338" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="800" fill="#2563eb" letter-spacing="-1.5">CSS Loaders &amp; UI Blocks</text>
-  <text x="76" y="406" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="500" fill="#475569">Copy as SVG · React JSX · Vue · Tailwind HTML · PNG Export &amp; Live SVG Optimizer</text>
-  <g transform="translate(76 474)">
-    <rect width="248" height="62" rx="14" fill="#2563eb"/>
-    <text x="124" y="39" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#ffffff">2,500+ SVG Icons</text>
-    <rect x="270" width="268" height="62" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-    <text x="404" y="39" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#0f172a">360+ CSS Loaders</text>
-    <rect x="560" width="286" height="62" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-    <text x="703" y="39" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#0f172a">360+ UI Components</text>
-  </g>
+  <text x="1124" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="22" font-weight="700" fill="#2563eb">icons.codelove.in</text>
+  <text x="76" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="800" fill="#0f172a" letter-spacing="-1.5">3,500+ Free SVG Icons,</text>
+  <text x="76" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="800" fill="#2563eb" letter-spacing="-1.5">CSS Loaders &amp; UI Blocks</text>
+  <text x="76" y="414" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="500" fill="#475569">Sidebar Command Workbench · Copy SVG, React JSX, Vue, CSS &amp; PNG</text>
 </svg>`;
 
 function ico(pngs) {
@@ -85,4 +73,4 @@ fs.writeFileSync(path.join(PUB, "icons", "icon-192.png"), await png(iconSvg, 192
 fs.writeFileSync(path.join(PUB, "icons", "icon-512.png"), await png(iconSvg, 512));
 fs.writeFileSync(path.join(PUB, "icons", "icon-maskable-512.png"), await png(maskableSvg, 512));
 fs.writeFileSync(path.join(PUB, "og-image.png"), await sharp(Buffer.from(ogSvg)).png({ compressionLevel: 9 }).toBuffer());
-console.log("Generated icons-codelove branding icons & OG image");
+console.log("Updated sharp VectorIcons favicons & OG");
