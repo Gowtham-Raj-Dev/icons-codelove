@@ -14,8 +14,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const cat = CATEGORY_MAP.get(slug);
   if (!cat) return {};
   return {
-    title: `${cat.label} — Free SVG & UI Assets`,
-    description: cat.description,
+    title: `Free ${cat.label} SVG Icons & UI Assets — No Login, Copy SVG/React`,
+    description: `Browse and download free ${cat.label.toLowerCase()} SVG icons and UI components: ${cat.description} Copy clean SVG or React JSX in one click — no login required.`,
     alternates: { canonical: `/category/${cat.slug}/` },
   };
 }

@@ -6,7 +6,10 @@ import { NETWORK_COUNT, NETWORK_GROUPS } from "@/lib/network";
 const LIBRARY = [
   ["/free-svg-icons-download/", "Free SVG Icons"],
   ["/loaders/", "480 CSS Loaders"],
+  ["/css-loading-spinners/", "CSS Loading Spinners"],
   ["/components/", "840 UI Blocks"],
+  ["/tailwind-ui-components/", "Tailwind UI Components"],
+  ["/svg-to-react-jsx-converter/", "SVG to React JSX"],
   ["/studio/", "SVG Optimizer Studio"],
   ["/developers/", "API & Shortcuts"],
 ] as const;
