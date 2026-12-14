@@ -11,6 +11,7 @@ import { siteJsonLd } from "@/lib/seo";
 import { GA_ID, OG_IMAGE, SITE } from "@/lib/site";
 
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { ADMAVEN_SCRIPT } from "@/lib/admaven";
 
 const fontBody = Geist({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const fontDisplay = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700", "800"], display: "swap" });
@@ -63,6 +64,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fontBody.variable} ${fontDisplay.variable} ${fontCode.variable}`}>
+      <head>
+        {/* AdMaven Pop + Floater: switch on or off in src/lib/admaven.ts */}
+        {ADMAVEN_SCRIPT ? <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ADMAVEN_SCRIPT }} /> : null}
+      </head>
       <body className="flex min-h-screen flex-col">
         <JsonLd data={siteJsonLd()} />
         <Script src="https://admin.codelove.in/t.js" strategy="afterInteractive" />
