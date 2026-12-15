@@ -7,39 +7,45 @@ import sharp from "sharp";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUB = path.join(ROOT, "public");
 
-// High-contrast chunky vector nib + anchor mark (razor-sharp at 16x16)
+// Same mark as the header logo (src/components/Logo.tsx): blue → violet tile + white vector nib
 const mark = `
   <defs>
     <linearGradient id="viBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#2563eb"/>
-      <stop offset="100%" stop-color="#1d4ed8"/>
+      <stop offset="0%" stop-color="#4f8cff"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
     </linearGradient>
   </defs>
   <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#viBg)"/>
-  <!-- Bold vector pen nib silhouette -->
   <path d="M32 13 L50 31 L42 48 L22 48 L14 31 Z" fill="#ffffff"/>
-  <line x1="32" y1="13" x2="32" y2="33" stroke="#1e3a8a" stroke-width="3.6" stroke-linecap="round"/>
-  <circle cx="32" cy="34" r="4.5" fill="#2563eb"/>
-  <rect x="20" y="49" width="24" height="5" rx="2.5" fill="#93c5fd"/>
+  <line x1="32" y1="13" x2="32" y2="33" stroke="#3b2a8f" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="32" cy="34" r="4.5" fill="#6d73fb"/>
+  <rect x="20" y="49" width="24" height="5" rx="2.5" fill="#c7d2fe"/>
 `;
 
 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${mark}</svg>`;
 
 const maskableSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#1d4ed8"/>
+  <rect width="64" height="64" fill="#07070b"/>
   <g transform="translate(8 8) scale(0.75)">${mark}</g>
 </svg>`;
 
 const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#f8fafc"/>
+  <defs>
+    <radialGradient id="ogGlowA" cx="0.1" cy="0" r="0.8"><stop offset="0" stop-color="#4f8cff" stop-opacity="0.28"/><stop offset="1" stop-color="#4f8cff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ogGlowB" cx="0.95" cy="0.05" r="0.7"><stop offset="0" stop-color="#8b5cf6" stop-opacity="0.26"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ogText" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fa9ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#07070b"/>
+  <rect width="1200" height="630" fill="url(#ogGlowA)"/>
+  <rect width="1200" height="630" fill="url(#ogGlowB)"/>
   <g transform="translate(76 74)">
     <g transform="scale(1.15)">${mark}</g>
-    <text x="98" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" fill="#0f172a">VectorIcons</text>
+    <text x="98" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" fill="#ededf3">VectorIcons</text>
   </g>
-  <text x="1124" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="22" font-weight="700" fill="#2563eb">icons.codelove.in</text>
-  <text x="76" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="800" fill="#0f172a" letter-spacing="-1.5">3,500+ Free SVG Icons,</text>
-  <text x="76" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="800" fill="#2563eb" letter-spacing="-1.5">CSS Loaders &amp; UI Blocks</text>
-  <text x="76" y="414" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="500" fill="#475569">Sidebar Command Workbench · Copy SVG, React JSX, Vue, CSS &amp; PNG</text>
+  <text x="1124" y="122" text-anchor="end" font-family="Consolas, monospace" font-size="22" font-weight="700" fill="#a0a0b2">icons.codelove.in</text>
+  <text x="76" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="800" fill="#ededf3" letter-spacing="-1.5">4,100+ Free SVG Icons,</text>
+  <text x="76" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="800" fill="url(#ogText)" letter-spacing="-1.5">CSS Loaders &amp; UI Blocks</text>
+  <text x="76" y="414" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="500" fill="#a0a0b2">6 live styles · Copy SVG, React JSX, CSS &amp; PNG · MIT &amp; CC0</text>
 </svg>`;
 
 function ico(pngs) {

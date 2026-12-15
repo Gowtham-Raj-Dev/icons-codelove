@@ -142,10 +142,7 @@ body::before {
   border-radius: 9999px;
 }
 
-/* Icon wall: pause on hover, stop for people who prefer less motion. */
-.marquee-row:hover .animate-marquee {
-  animation-play-state: paused;
-}
+/* Hero icon wall: stop for people who prefer less motion. */
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee {
     animation: none;

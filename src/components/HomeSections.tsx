@@ -53,43 +53,6 @@ function SectionHead({
 }
 
 /* ------------------------------------------------------------------ */
-/* Icon wall: three slow rows of real icons right under the hero.       */
-/* ------------------------------------------------------------------ */
-
-export function IconWall() {
-  const pool = BROWSE_ASSETS.filter((a) => a.kind === "icon" || a.kind === "pack-icon");
-  const rows = [pool.slice(0, 44), pool.slice(44, 88), pool.slice(88, 132)];
-
-  return (
-    <section aria-label="A few of the icons" className="mask-fade-x relative space-y-2.5 overflow-hidden py-2">
-      {rows.map((row, ri) => (
-        <div key={ri} className="marquee-row overflow-hidden">
-          <div
-            className="flex w-max animate-marquee gap-2.5"
-            style={{ animationDuration: `${90 + ri * 20}s`, animationDirection: ri === 1 ? "reverse" : "normal" }}
-          >
-            {[0, 1].map((copy) =>
-              row.map((item, i) => (
-                <Link
-                  key={`${copy}-${item.slug}`}
-                  href={`/asset/${item.slug}/`}
-                  title={item.name}
-                  aria-hidden={copy === 1 ? true : undefined}
-                  tabIndex={copy === 1 ? -1 : undefined}
-                  className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-line bg-surface/80 text-fg/80 transition hover:border-accent/60 hover:text-fg sm:h-16 sm:w-16"
-                >
-                  <Glyph item={item} size={26} color={i % 7 === 3 ? TINTS[(i + ri) % TINTS.length] : undefined} />
-                </Link>
-              ))
-            )}
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Stats strip                                                          */
 /* ------------------------------------------------------------------ */
 

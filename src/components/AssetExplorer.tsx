@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import {
   ALL_ASSETS,
@@ -14,6 +14,7 @@ import {
 import type { AssetKind, DesignStyleLevel } from "@/lib/catalog/types";
 import { AssetCard } from "./AssetCard";
 import { CustomSelect } from "./CustomSelect";
+import { SEARCH_EVENT } from "./HeroSearchBox";
 
 const PAGE_SIZE = 240;
 const BLOCK_PAGE_SIZE = 48;
@@ -48,6 +49,24 @@ export function AssetExplorer({
   const [color, setColor] = useState("currentColor");
   const [styleLevel, setStyleLevel] = useState<DesignStyleLevel>("outline");
   const [limit, setLimit] = useState(PAGE_SIZE);
+
+  // ?q= in the URL (shareable searches) and the home hero search box both feed the library query.
+  useEffect(() => {
+    const apply = (q: string) => {
+      setQuery(q);
+      setKind(initialKind);
+      setCategory(initialCategory);
+      setLimit(PAGE_SIZE);
+    };
+    const fromUrl = new URLSearchParams(window.location.search).get("q");
+    if (fromUrl) {
+      apply(fromUrl);
+      requestAnimationFrame(() => document.getElementById("explorer")?.scrollIntoView({ block: "start" }));
+    }
+    const onSearch = (e: Event) => apply(String((e as CustomEvent<string>).detail ?? ""));
+    window.addEventListener(SEARCH_EVENT, onSearch);
+    return () => window.removeEventListener(SEARCH_EVENT, onSearch);
+  }, [initialKind, initialCategory]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
