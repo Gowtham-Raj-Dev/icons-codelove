@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AssetExplorer } from "@/components/AssetExplorer";
+import { PageHero } from "@/components/PageHero";
 import { LANDING_MAP, LANDINGS } from "@/lib/landings";
 
 export const dynamicParams = false;
@@ -28,27 +29,18 @@ export default async function LandingPage({ params }: { params: Promise<{ landin
 
   return (
     <div>
-      <section className="blueprint-dots border-b border-slate-200">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-          <span className="inline-block rounded-full border border-blue-200 bg-blue-50 px-3 py-1 font-mono text-[11px] font-semibold text-blue-700">
-            {item.badge}
-          </span>
-          <h1 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-            {item.title}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">{item.description}</p>
-        </div>
-      </section>
+      <PageHero eyebrow={item.badge} title={item.title} description={item.description} />
 
       <AssetExplorer initialKind={item.kindFilter} title={item.metaTitle} />
 
       <section className="mx-auto max-w-4xl px-4 pb-12 sm:px-6">
-        <h2 className="text-xl font-extrabold text-slate-950">Frequently Asked Questions</h2>
-        <div className="mt-4 space-y-3">
+        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">FAQ</span>
+        <h2 className="mt-3 text-2xl font-bold text-fg sm:text-3xl">Frequently Asked Questions</h2>
+        <div className="mt-6 space-y-3">
           {item.faq.map((q) => (
-            <div key={q.q} className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-bold text-slate-950">{q.q}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{q.a}</p>
+            <div key={q.q} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+              <h3 className="text-[15px] font-semibold text-fg">{q.q}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{q.a}</p>
             </div>
           ))}
         </div>

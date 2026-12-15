@@ -6,32 +6,57 @@
   --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-:root {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --ink: #0f172a;
-  --muted: #475569;
-  --accent: #2563eb;
-  --border: #e2e8f0;
+/* Dark studio palette (same structure as models.codelove.in, electric blue → violet accent). */
+@theme {
+  --color-bg: #07070b;
+  --color-surface: #0d0d13;
+  --color-elevated: #14141c;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+  --color-fg: #ededf3;
+  --color-muted: #a0a0b2;
+  --color-subtle: #6e6e80;
+  --color-accent: #4f8cff;
+  --color-accent-2: #8b5cf6;
+  --color-ok: #4ade80;
+  --color-artboard: #eef0f6;
+
+  --animate-marquee: marquee 90s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
 }
 
 html {
+  color-scheme: dark;
+  background: var(--color-bg);
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
 }
 
-html,
 body {
-  background-color: var(--bg);
-  color: var(--ink);
+  background: var(--color-bg);
+  color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
-body {
-  overflow-x: clip;
+/* Soft aurora behind the whole site, tinted blue → violet. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 36rem at 10% -8%, rgb(79 140 255 / 0.16), transparent 60%),
+    radial-gradient(48rem 30rem at 92% 4%, rgb(139 92 246 / 0.14), transparent 60%),
+    radial-gradient(50rem 40rem at 50% 110%, rgb(79 140 255 / 0.07), transparent 60%);
 }
 
 @layer base {
@@ -39,12 +64,12 @@ body {
   h2,
   h3 {
     font-family: var(--font-display), var(--font-body), ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
   h1 {
     text-wrap-style: balance;
-    line-height: 1.06;
+    line-height: 1.04;
   }
 
   h2 {
@@ -54,33 +79,75 @@ body {
   p {
     text-wrap-style: pretty;
   }
+
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
 ::selection {
-  background: rgba(37, 99, 235, 0.18);
+  background: rgb(79 140 255 / 0.35);
 }
 
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #4f8cff;
   outline-offset: 2px;
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, #9cc0ff 0%, #4f8cff 40%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility grid-fade {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Dark ink (slate) pack icons & loaders would vanish on the dark tiles: flip them for display only. */
+@utility ink-flip {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
 }
 .scroll-thin::-webkit-scrollbar {
   height: 4px;
+  width: 6px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgb(255 255 255 / 0.18);
   border-radius: 9999px;
 }
 
-.blueprint-dots {
-  background-color: #f8fafc;
-  background-image:
-    radial-gradient(ellipse 70% 55% at 50% -5%, rgba(37, 99, 235, 0.1), transparent 70%),
-    radial-gradient(#cbd5e1 1px, transparent 1px);
-  background-size: 100% 100%, 22px 22px;
+/* Icon wall: pause on hover, stop for people who prefer less motion. */
+.marquee-row:hover .animate-marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
 }

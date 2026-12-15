@@ -10,14 +10,14 @@ import { asset } from "@/lib/asset";
 import { siteJsonLd } from "@/lib/seo";
 import { GA_ID, OG_IMAGE, SITE } from "@/lib/site";
 
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { DM_Mono, DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import { ADMAVEN_SCRIPT } from "@/lib/admaven";
 
-const fontBody = Geist({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const fontDisplay = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700", "800"], display: "swap" });
-const fontCode = Geist_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
+const fontBody = DM_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const fontDisplay = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700", "800"], display: "swap" });
+const fontCode = DM_Mono({ subsets: ["latin"], variable: "--font-code", weight: ["400", "500"], display: "swap" });
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#07070b", colorScheme: "dark" };
 
 const TITLE = "4,100+ Free SVG Icons, CSS Loaders & UI Blocks | VectorIcons";
 

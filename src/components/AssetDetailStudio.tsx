@@ -2,17 +2,23 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowLeft, Check, Copy, Download } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Copy, Download } from "lucide-react";
 import {
   buildIconReactJsx,
   buildPackIconSvg,
   buildPackReactJsx,
   buildSvgDataUri,
   buildSvgMarkup,
+  CATEGORY_MAP,
 } from "@/lib/catalog";
 import type { DesignStyleLevel, StudioAsset } from "@/lib/catalog/types";
+import { isInk } from "@/lib/display";
+import { AssetCard } from "./AssetCard";
 import { CustomSelect } from "./CustomSelect";
 import { IconGlyph, PackIconGlyph } from "./IconGlyph";
+
+const INK = "#0f172a";
+const SWATCHES = ["#0f172a", "#2563eb", "#059669", "#7c3aed", "#d97706", "#e11d48", "#4f8cff", "#8b5cf6"];
 
 function downloadText(text: string, filename: string, mime: string) {
   const blob = new Blob([text], { type: mime });
@@ -45,12 +51,18 @@ function downloadPng(svgText: string, filename: string, px: number) {
   img.src = url;
 }
 
+const label = "text-[11px] font-semibold uppercase tracking-wider text-subtle";
+const ghostBtn =
+  "inline-flex h-10 items-center gap-1.5 rounded-full border border-line-strong px-4 text-xs font-semibold text-fg transition hover:border-accent hover:bg-white/5";
+
 export function AssetDetailStudio({
   assetItem,
   related,
+  variants = [],
 }: {
   assetItem: StudioAsset;
   related: StudioAsset[];
+  variants?: StudioAsset[];
 }) {
   const [surface, setSurface] = useState<"grid" | "light" | "dark">("grid");
   const [color, setColor] = useState(
@@ -58,7 +70,7 @@ export function AssetDetailStudio({
       ? assetItem.defaultColor
       : assetItem.kind === "component" || assetItem.kind === "pack-icon"
         ? assetItem.accent
-        : "#0f172a"
+        : INK
   );
   const [stroke, setStroke] = useState(2);
   const [size, setSize] = useState(48);
@@ -66,6 +78,11 @@ export function AssetDetailStudio({
   const [speed, setSpeed] = useState(assetItem.kind === "loader" ? assetItem.defaultSpeed : 1);
   const [tab, setTab] = useState<"primary" | "secondary" | "tertiary">("primary");
   const [copied, setCopied] = useState(false);
+
+  // Dark ink stays dark in the code, but is shown light on the dark stages.
+  const onDark = surface !== "light";
+  const shownColor = onDark && color === INK ? "#ededf3" : color;
+  const category = CATEGORY_MAP.get(assetItem.category);
 
   const codeSnippets = useMemo(() => {
     if (assetItem.kind === "icon") {
@@ -125,197 +142,211 @@ export function AssetDetailStudio({
     }
   };
 
+  const stageClass =
+    surface === "light"
+      ? "border-line bg-artboard"
+      : surface === "dark"
+        ? "border-line bg-bg"
+        : "grid-fade border-line bg-bg";
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <Link href="/" className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-blue-600">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Catalog
-        </Link>
-        <div className="flex items-center gap-2 font-mono text-[11px]">
-          <Link href={`/category/${assetItem.category}/`} className="rounded-md bg-slate-100 px-2 py-0.5 uppercase hover:text-blue-600">
-            {assetItem.category}
+    <div className="mx-auto max-w-[1240px] px-4 pb-8 pt-8 sm:px-6 sm:pt-10">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-subtle">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5">
+          <Link href="/" className="inline-flex items-center gap-1.5 font-medium text-muted transition hover:text-fg">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Catalog
           </Link>
-          <span>/</span>
-          <span className="text-slate-900">{assetItem.slug}</span>
-        </div>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+          <Link href={`/category/${assetItem.category}/`} className="shrink-0 text-muted transition hover:text-fg">
+            {category?.label ?? assetItem.category}
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate font-mono text-fg">{assetItem.slug}</span>
+        </nav>
       </div>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="flex items-center justify-between pb-3">
-              <h1 className="text-xl font-extrabold tracking-tight text-slate-950">{assetItem.name}</h1>
-              <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
-                {(["grid", "light", "dark"] as const).map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSurface(s)}
-                    className={`rounded-md px-2.5 py-1 capitalize ${
-                      surface === s ? "bg-white text-slate-950 shadow-2xs" : "text-slate-500"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
+      <div className="mt-6 grid gap-4 lg:grid-cols-12">
+        {/* Preview + controls */}
+        <div className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-5 lg:col-span-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-4">
+            <h1 className="min-w-0 text-2xl font-extrabold text-fg sm:text-[1.75rem]">{assetItem.name}</h1>
+            <div className="flex rounded-full border border-line bg-bg/60 p-0.5 text-[11px] font-semibold">
+              {(["grid", "light", "dark"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSurface(s)}
+                  aria-pressed={surface === s}
+                  className={`h-8 rounded-full px-3 capitalize transition ${
+                    surface === s ? "bg-white text-bg" : "text-muted hover:text-fg"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
             </div>
+          </div>
 
-            <div
-              className={`grid h-72 place-items-center overflow-hidden rounded-xl border transition ${
-                surface === "dark"
-                  ? "border-slate-800 bg-slate-950 text-white"
-                  : surface === "light"
-                    ? "border-slate-200 bg-white"
-                    : "border-slate-200 bg-slate-50"
-              }`}
-              style={
-                surface === "grid"
-                  ? {
-                      backgroundImage:
-                        "linear-gradient(to right, rgba(148,163,184,.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,.18) 1px, transparent 1px)",
-                      backgroundSize: "18px 18px",
-                    }
-                  : undefined
-              }
-            >
-              {assetItem.kind === "icon" && (
-                <IconGlyph
-                  nodes={assetItem.nodes}
-                  size={Math.max(88, Math.min(160, size * 2))}
-                  strokeWidth={stroke}
-                  color={surface === "dark" && color === "#0f172a" ? "#ffffff" : color}
-                  styleLevel={styleLevel}
+          <div className={`grid h-72 place-items-center overflow-hidden rounded-xl border transition sm:h-80 ${stageClass}`}>
+            {assetItem.kind === "icon" && (
+              <IconGlyph
+                nodes={assetItem.nodes}
+                size={Math.max(88, Math.min(160, size * 2))}
+                strokeWidth={stroke}
+                color={shownColor}
+                styleLevel={styleLevel}
+              />
+            )}
+
+            {assetItem.kind === "pack-icon" && (
+              <PackIconGlyph item={assetItem} size={136} className={onDark && isInk(assetItem) ? "ink-flip" : ""} />
+            )}
+
+            {assetItem.kind === "loader" && (
+              <>
+                <style dangerouslySetInnerHTML={{ __html: assetItem.cssTemplate }} />
+                <div
+                  style={
+                    {
+                      "--c": shownColor,
+                      "--s": `${Math.max(28, size)}px`,
+                      "--d": `${speed}s`,
+                    } as React.CSSProperties
+                  }
+                  dangerouslySetInnerHTML={{ __html: assetItem.html }}
                 />
-              )}
+              </>
+            )}
 
-              {assetItem.kind === "pack-icon" && (
-                <PackIconGlyph item={assetItem} size={136} />
-              )}
+            {assetItem.kind === "component" && (
+              <div
+                className={`rounded-xl p-6 ${surface === "light" ? "" : "bg-artboard"}`}
+                dangerouslySetInnerHTML={{ __html: assetItem.previewHtml }}
+              />
+            )}
+          </div>
 
-              {assetItem.kind === "loader" && (
-                <>
-                  <style dangerouslySetInnerHTML={{ __html: assetItem.cssTemplate }} />
-                  <div
-                    style={
-                      {
-                        "--c": color,
-                        "--s": `${Math.max(28, size)}px`,
-                        "--d": `${speed}s`,
-                      } as React.CSSProperties
-                    }
-                    dangerouslySetInnerHTML={{ __html: assetItem.html }}
-                  />
-                </>
-              )}
-
-              {assetItem.kind === "component" && (
-                <div className="p-4" dangerouslySetInnerHTML={{ __html: assetItem.previewHtml }} />
-              )}
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {(assetItem.kind === "icon" || assetItem.kind === "loader") && (
-                <div>
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">Color</span>
-                  <div className="mt-1.5 flex items-center gap-1.5">
-                    {["#0f172a", "#2563eb", "#059669", "#7c3aed", "#d97706", "#e11d48"].map((hex) => (
-                      <button
-                        key={hex}
-                        type="button"
-                        aria-label={`Color ${hex}`}
-                        onClick={() => setColor(hex)}
-                        className={`h-6 w-6 rounded-full border-2 ${color === hex ? "border-blue-600 scale-110" : "border-white shadow-2xs"}`}
-                        style={{ backgroundColor: hex }}
-                      />
-                    ))}
-                  </div>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {(assetItem.kind === "icon" || assetItem.kind === "loader") && (
+              <div className="sm:col-span-3">
+                <span className={label}>Color</span>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {SWATCHES.map((hex) => (
+                    <button
+                      key={hex}
+                      type="button"
+                      aria-label={`Color ${hex}`}
+                      aria-pressed={color === hex}
+                      onClick={() => setColor(hex)}
+                      className={`h-8 w-8 rounded-full border-2 transition ${
+                        color === hex ? "scale-110 border-white" : "border-line-strong hover:scale-105"
+                      }`}
+                      style={{ backgroundColor: hex }}
+                    />
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {assetItem.kind === "icon" && (
-                <>
-                  <CustomSelect
-                    label="Design Level"
-                    value={styleLevel}
-                    onChange={(v) => setStyleLevel(v as DesignStyleLevel)}
-                    options={[
-                      { value: "outline", label: "Outline Stroke" },
-                      { value: "duotone", label: "Duotone Layer" },
-                      { value: "solid", label: "Solid Block" },
-                      { value: "squircle", label: "Gradient App" },
-                      { value: "brutal", label: "Neobrutal Offset" },
-                      { value: "terminal", label: "Terminal Neon" },
-                    ]}
+            {assetItem.kind === "icon" && (
+              <>
+                <CustomSelect
+                  label="Design Level"
+                  value={styleLevel}
+                  onChange={(v) => setStyleLevel(v as DesignStyleLevel)}
+                  options={[
+                    { value: "outline", label: "Outline Stroke" },
+                    { value: "duotone", label: "Duotone Layer" },
+                    { value: "solid", label: "Solid Block" },
+                    { value: "squircle", label: "Gradient App" },
+                    { value: "brutal", label: "Neobrutal Offset" },
+                    { value: "terminal", label: "Terminal Neon" },
+                  ]}
+                />
+                <div>
+                  <div className={`flex justify-between ${label}`}>
+                    <span>Stroke</span>
+                    <span className="font-mono text-fg">{stroke}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={3}
+                    step={0.25}
+                    value={stroke}
+                    onChange={(e) => setStroke(Number(e.target.value))}
+                    className="mt-4 w-full accent-[#4f8cff]"
                   />
-                  <div>
-                    <div className="flex justify-between font-mono text-[10px] font-semibold uppercase text-slate-400">
-                      <span>Stroke</span>
-                      <span className="text-slate-900">{stroke}px</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={1}
-                      max={3}
-                      step={0.25}
-                      value={stroke}
-                      onChange={(e) => setStroke(Number(e.target.value))}
-                      className="mt-2.5 w-full accent-blue-600"
-                    />
+                </div>
+                <div>
+                  <div className={`flex justify-between ${label}`}>
+                    <span>Size</span>
+                    <span className="font-mono text-fg">{size}px</span>
                   </div>
-                </>
-              )}
+                  <input
+                    type="range"
+                    min={16}
+                    max={96}
+                    step={4}
+                    value={size}
+                    onChange={(e) => setSize(Number(e.target.value))}
+                    className="mt-4 w-full accent-[#4f8cff]"
+                  />
+                </div>
+              </>
+            )}
 
-              {assetItem.kind === "loader" && (
-                <>
-                  <div>
-                    <div className="flex justify-between font-mono text-[10px] font-semibold uppercase text-slate-400">
-                      <span>Speed</span>
-                      <span className="text-slate-900">{speed}s</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={0.4}
-                      max={2.4}
-                      step={0.1}
-                      value={speed}
-                      onChange={(e) => setSpeed(Number(e.target.value))}
-                      className="mt-2.5 w-full accent-blue-600"
-                    />
+            {assetItem.kind === "loader" && (
+              <>
+                <div>
+                  <div className={`flex justify-between ${label}`}>
+                    <span>Speed</span>
+                    <span className="font-mono text-fg">{speed}s</span>
                   </div>
-                  <div>
-                    <div className="flex justify-between font-mono text-[10px] font-semibold uppercase text-slate-400">
-                      <span>Size</span>
-                      <span className="text-slate-900">{size}px</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={20}
-                      max={96}
-                      step={4}
-                      value={size}
-                      onChange={(e) => setSize(Number(e.target.value))}
-                      className="mt-2.5 w-full accent-blue-600"
-                    />
+                  <input
+                    type="range"
+                    min={0.4}
+                    max={2.4}
+                    step={0.1}
+                    value={speed}
+                    onChange={(e) => setSpeed(Number(e.target.value))}
+                    className="mt-4 w-full accent-[#4f8cff]"
+                  />
+                </div>
+                <div>
+                  <div className={`flex justify-between ${label}`}>
+                    <span>Size</span>
+                    <span className="font-mono text-fg">{size}px</span>
                   </div>
-                </>
-              )}
-            </div>
+                  <input
+                    type="range"
+                    min={20}
+                    max={96}
+                    step={4}
+                    value={size}
+                    onChange={(e) => setSize(Number(e.target.value))}
+                    className="mt-4 w-full accent-[#4f8cff]"
+                  />
+                </div>
+              </>
+            )}
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 lg:col-span-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-              <div className="flex gap-1 rounded-xl bg-slate-100 p-1">
+        {/* Code + downloads */}
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-6">
+          <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+              <div className="scroll-thin flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-bg/60 p-0.5">
                 {(["primary", "secondary", "tertiary"] as const).map((t, i) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setTab(t)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      tab === t ? "bg-white text-slate-950 shadow-2xs" : "text-slate-600"
+                    aria-pressed={tab === t}
+                    className={`h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition ${
+                      tab === t ? "bg-white text-bg" : "text-muted hover:text-fg"
                     }`}
                   >
                     {codeSnippets.labels[i]}
@@ -325,14 +356,14 @@ export function AssetDetailStudio({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold text-white transition hover:bg-accent/90"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? "Copied Code" : "Copy Snippet"}
               </button>
             </div>
 
-            <pre className="max-h-72 overflow-auto rounded-xl bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200">
+            <pre className="scroll-thin max-h-80 overflow-auto rounded-xl border border-line bg-bg p-4 font-mono text-xs leading-relaxed text-muted">
               {codeSnippets.code}
             </pre>
 
@@ -347,7 +378,7 @@ export function AssetDetailStudio({
                         : buildPackIconSvg(assetItem, size);
                     downloadText(svgText, `${assetItem.slug}.svg`, "image/svg+xml");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-600"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-bg transition hover:bg-white/90"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download .SVG
@@ -363,7 +394,7 @@ export function AssetDetailStudio({
                           : buildPackIconSvg(assetItem, px);
                       downloadPng(svgText, `${assetItem.slug}-${px}px.png`, px);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:border-blue-400"
+                    className={ghostBtn}
                   >
                     <Download className="h-3.5 w-3.5" />
                     PNG {px}px
@@ -372,31 +403,56 @@ export function AssetDetailStudio({
               </div>
             )}
           </div>
+
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line text-xs sm:grid-cols-3">
+            <div className="bg-surface p-4">
+              <dt className="text-subtle">Collection</dt>
+              <dd className="mt-1 truncate font-medium text-fg">{category?.label ?? assetItem.category}</dd>
+            </div>
+            <div className="bg-surface p-4">
+              <dt className="text-subtle">Format</dt>
+              <dd className="mt-1 font-medium text-fg">
+                {assetItem.kind === "loader" ? "HTML + CSS" : assetItem.kind === "component" ? "Tailwind / JSX" : "SVG / JSX / PNG"}
+              </dd>
+            </div>
+            <div className="col-span-2 bg-surface p-4 sm:col-span-1">
+              <dt className="text-subtle">Licence</dt>
+              <dd className="mt-1 font-medium text-fg">{assetItem.kind === "icon" ? "ISC / MIT" : "CC0 1.0"}</dd>
+            </div>
+          </dl>
         </div>
       </div>
 
-      {related.length > 0 && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="text-lg font-extrabold text-slate-950">Related Assets</h2>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
-            {related.map((r) => (
-              <Link
-                key={r.slug}
-                href={`/asset/${r.slug}/`}
-                className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white p-3 text-center transition hover:border-blue-400"
-              >
-                {r.kind === "icon" ? (
-                  <IconGlyph nodes={r.nodes} size={28} color="#0f172a" />
-                ) : r.kind === "pack-icon" ? (
-                  <PackIconGlyph item={r} size={30} />
-                ) : (
-                  <span className="rounded-md bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-blue-700">
-                    {r.kind}
-                  </span>
-                )}
-                <span className="w-full truncate text-xs font-semibold text-slate-800">{r.name}</span>
-              </Link>
+      {variants.length > 0 && (
+        <section className="mt-16">
+          <h2 className="text-xl font-bold text-fg">Other colours &amp; variants</h2>
+          <p className="mt-1 text-sm text-muted">The same design in every palette, speed or shape.</p>
+          <div className="mt-5 grid grid-flow-row-dense grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10">
+            {variants.map((r) => (
+              <AssetCard key={r.slug} item={r} variantLabel />
             ))}
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section className="mt-16">
+          <h2 className="text-xl font-bold text-fg">Related Assets</h2>
+          <p className="mt-1 text-sm text-muted">
+            {assetItem.kind === "pack-icon"
+              ? `The same motif in other styles, then more from ${category?.label ?? "this pack"}.`
+              : `More from ${category?.label ?? "this collection"}.`}
+          </p>
+          <div className="mt-5 grid grid-flow-row-dense grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10">
+            {related.map((r) => (
+              <AssetCard key={r.slug} item={r} />
+            ))}
+          </div>
+          <div className="mt-6">
+            <Link href={`/category/${assetItem.category}/`} className={ghostBtn}>
+              All {category?.label ?? "assets"}
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </section>
       )}

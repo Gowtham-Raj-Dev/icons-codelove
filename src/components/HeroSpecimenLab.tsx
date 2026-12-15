@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Check, Copy, Download, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, LayoutGrid } from "lucide-react";
 import {
   ALL_ASSETS,
   buildIconReactJsx,
   buildSvgMarkup,
+  CATEGORIES,
   COMPONENT_ASSETS,
   CUSTOM_PACK_ICONS,
   ICON_ASSETS,
@@ -16,16 +17,25 @@ import type { DesignStyleLevel } from "@/lib/catalog/types";
 import { IconGlyph, PackIconGlyph } from "./IconGlyph";
 
 const LEVELS: { id: DesignStyleLevel; label: string; tag: string }[] = [
-  { id: "outline", label: "Outline Stroke", tag: "2px Crisp" },
-  { id: "duotone", label: "Duotone Layer", tag: "Soft Fill" },
+  { id: "outline", label: "Outline", tag: "2px Crisp" },
+  { id: "duotone", label: "Duotone", tag: "Soft Fill" },
   { id: "solid", label: "Solid Block", tag: "Filled" },
   { id: "squircle", label: "Gradient App", tag: "Squircle" },
   { id: "brutal", label: "Neobrutal", tag: "Hard Offset" },
   { id: "terminal", label: "Terminal Neon", tag: "Dark Glow" },
 ];
 
-const FEATURED_ICONS = ["sparkles", "rocket", "shield-check", "layers", "cpu", "zap"];
-const SWATCHES = ["#0f172a", "#2563eb", "#059669", "#7c3aed", "#d97706", "#e11d48"];
+const FEATURED_ICONS = ["sparkles", "rocket", "heart", "shield-check", "camera", "layers", "cpu", "zap"];
+const SWATCHES = [
+  { hex: "#4f8cff", name: "Electric blue" },
+  { hex: "#8b5cf6", name: "Violet" },
+  { hex: "#10b981", name: "Emerald" },
+  { hex: "#f59e0b", name: "Amber" },
+  { hex: "#f43f5e", name: "Crimson" },
+  { hex: "#ededf3", name: "Snow" },
+];
+
+const fmt = (n: number) => n.toLocaleString("en-US");
 
 function exportPng(svgText: string, filename: string, px: number) {
   const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
@@ -48,31 +58,39 @@ function exportPng(svgText: string, filename: string, px: number) {
   img.src = url;
 }
 
+function CheckItem({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="inline-flex items-center gap-1.5">
+      <Check className="h-3.5 w-3.5 text-accent" />
+      {children}
+    </li>
+  );
+}
+
 export function HeroSpecimenLab({ totalCount }: { totalCount: number }) {
   const icons = useMemo(
-    () =>
-      (FEATURED_ICONS.map((s) => ICON_ASSETS.find((i) => i.slug === s)).filter(Boolean) as typeof ICON_ASSETS) ||
-      ICON_ASSETS.slice(0, 6),
+    () => FEATURED_ICONS.map((s) => ICON_ASSETS.find((i) => i.slug === s)).filter(Boolean) as typeof ICON_ASSETS,
     []
   );
 
   const packSamples = useMemo(
     () =>
       [
-        CUSTOM_PACK_ICONS.find((p) => p.category === "isometric"),
-        CUSTOM_PACK_ICONS.find((p) => p.category === "gradient"),
-        CUSTOM_PACK_ICONS.find((p) => p.category === "duotone"),
-        CUSTOM_PACK_ICONS.find((p) => p.category === "pixel"),
+        CUSTOM_PACK_ICONS.find((p) => p.slug === "isometric-layers-stack-violet"),
+        CUSTOM_PACK_ICONS.find((p) => p.slug === "gradient-spark-bolt-cobalt"),
+        CUSTOM_PACK_ICONS.find((p) => p.slug === "duotone-vault-emerald"),
+        CUSTOM_PACK_ICONS.find((p) => p.slug === "pixel-prism-gem-rose"),
       ].filter(Boolean) as typeof CUSTOM_PACK_ICONS,
     []
   );
 
   const [level, setLevel] = useState<DesignStyleLevel>("squircle");
-  const [color, setColor] = useState("#2563eb");
+  const [color, setColor] = useState("#4f8cff");
   const [iconIdx, setIconIdx] = useState(0);
   const [copied, setCopied] = useState<"svg" | "jsx" | null>(null);
 
   const activeIcon = icons[iconIdx] ?? icons[0];
+  const activeLevel = LEVELS.find((l) => l.id === level) ?? LEVELS[0];
 
   const handleCopy = async (kind: "svg" | "jsx") => {
     if (!activeIcon) return;
@@ -89,167 +107,179 @@ export function HeroSpecimenLab({ totalCount }: { totalCount: number }) {
     }
   };
 
-  return (
-    <section className="blueprint-dots border-b border-slate-200/80">
-      <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:pb-16">
-        {/* Top Centered Editorial Command Header */}
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/90 px-3.5 py-1.5 text-[11px] font-semibold text-blue-700 shadow-xs sm:text-xs">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-blue-600" />
-            <span>{totalCount.toLocaleString("en-US")}+ free assets · MIT &amp; CC0</span>
-          </div>
+  const btn =
+    "inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-xs font-semibold text-fg transition hover:border-accent hover:bg-white/5";
 
-          <h1 className="mt-5 text-[2.1rem] font-bold text-slate-950 sm:text-5xl lg:text-[3.6rem]">
-            Every icon style &amp; UI pattern in{" "}
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">one workbench</span>
+  return (
+    <section className="relative">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-4 pb-12 pt-12 sm:px-6 sm:pt-20 lg:grid-cols-[1.02fr_1fr] lg:gap-14 lg:pb-16">
+        {/* Left: pitch */}
+        <div className="min-w-0">
+          <a
+            href="#explorer"
+            className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-white/[0.03] py-1 pl-1 pr-3 text-xs text-muted transition hover:border-line-strong hover:text-fg"
+          >
+            <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 font-semibold text-accent">100% free</span>
+            <span className="truncate">
+              {fmt(totalCount)} assets · {CATEGORIES.length} collections · MIT &amp; CC0
+            </span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+          </a>
+
+          <h1 className="mt-6 text-[2.6rem] font-extrabold text-fg sm:text-6xl lg:text-[4.1rem]">
+            Every icon style
+            <br />
+            &amp; UI pattern in
+            <br />
+            <span className="text-gradient">one workbench.</span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-            {ICON_ASSETS.length.toLocaleString("en-US")} vector icons in 6 live styles, {CUSTOM_PACK_ICONS.length} isometric &amp; pixel pack icons, {LOADER_ASSETS.length} CSS loaders and {COMPONENT_ASSETS.length} Tailwind blocks. Copy as SVG, JSX or PNG in one click.
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-[17px]">
+            {fmt(ICON_ASSETS.length)} vector icons in 6 live styles, {CUSTOM_PACK_ICONS.length} isometric &amp; pixel pack icons,{" "}
+            {LOADER_ASSETS.length} CSS loaders and {COMPONENT_ASSETS.length} Tailwind blocks. Copy as SVG, JSX or PNG in one click.
           </p>
 
-          <div className="mt-7 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:items-center">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
               href="#explorer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition hover:-translate-y-0.5 hover:bg-blue-600"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-bg transition hover:bg-white/90"
             >
-              Browse {ALL_ASSETS.length.toLocaleString("en-US")}+ assets
-              <ArrowRight className="h-4 w-4" />
+              <LayoutGrid className="h-4 w-4" />
+              Browse {fmt(ALL_ASSETS.length)}+ assets
             </a>
             <Link
               href="/studio/"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-xs transition hover:-translate-y-0.5 hover:border-blue-400 hover:text-blue-700"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line-strong px-6 text-sm font-semibold text-fg transition hover:bg-white/5"
             >
-              <Sparkles className="h-4 w-4 text-blue-600" />
               SVG Optimizer
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium text-slate-500">
-            <Link href="/category/isometric/" className="hover:text-blue-700">Isometric 3D</Link>
-            <span aria-hidden="true" className="text-slate-300">/</span>
-            <Link href="/loaders/" className="hover:text-blue-700">CSS loaders</Link>
-            <span aria-hidden="true" className="text-slate-300">/</span>
-            <Link href="/components/" className="hover:text-blue-700">UI blocks</Link>
-          </div>
+          <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted">
+            <CheckItem>SVG · React JSX · PNG</CheckItem>
+            <CheckItem>MIT &amp; CC0 licence</CheckItem>
+            <CheckItem>No sign-up</CheckItem>
+          </ul>
         </div>
 
-        {/* 6-Level Live Design Style Switcher Strip */}
-        <div className="mt-10 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xl shadow-slate-900/[0.04] sm:p-5">
-          <div className="flex flex-col gap-3 border-b border-slate-100 pb-3.5 md:flex-row md:items-center md:justify-between">
-            <div className="scroll-thin -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-              {icons.map((ic, idx) => (
-                <button
-                  key={ic.slug}
-                  type="button"
-                  onClick={() => setIconIdx(idx)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                    idx === iconIdx
-                      ? "bg-slate-950 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
-                >
-                  <IconGlyph nodes={ic.nodes} size={14} color={idx === iconIdx ? "#ffffff" : "#475569"} />
-                  <span>{ic.name}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              {SWATCHES.map((hex) => (
-                <button
-                  key={hex}
-                  type="button"
-                  aria-label={`Color ${hex}`}
-                  onClick={() => setColor(hex)}
-                  className={`h-6 w-6 rounded-full border-2 transition ${
-                    color === hex ? "scale-110 border-slate-950 ring-2 ring-blue-500/30" : "border-white shadow-xs"
-                  }`}
-                  style={{ backgroundColor: hex }}
-                />
-              ))}
-            </div>
+        {/* Right: live style lab */}
+        <div className="min-w-0 rounded-2xl border border-line bg-surface/90 p-3 sm:p-4">
+          <div className="scroll-thin -mx-3 flex items-center gap-1.5 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4">
+            {icons.map((ic, idx) => (
+              <button
+                key={ic.slug}
+                type="button"
+                onClick={() => setIconIdx(idx)}
+                aria-pressed={idx === iconIdx}
+                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
+                  idx === iconIdx ? "bg-white text-bg" : "bg-white/[0.05] text-muted hover:bg-white/10 hover:text-fg"
+                }`}
+              >
+                <IconGlyph nodes={ic.nodes} size={14} color="currentColor" />
+                <span>{ic.name}</span>
+              </button>
+            ))}
           </div>
 
-          {/* 6 Style Level Cards Side-by-Side */}
           {activeIcon && (
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-              {LEVELS.map((lv) => {
-                const selected = lv.id === level;
-                return (
-                  <button
-                    key={lv.id}
-                    type="button"
-                    onClick={() => setLevel(lv.id)}
-                    className={`group flex flex-col items-center justify-between rounded-2xl border p-3 text-center transition ${
-                      selected
-                        ? "border-blue-600 bg-blue-50/70 ring-2 ring-blue-600/20"
-                        : "border-slate-200 bg-slate-50/60 hover:border-blue-300 hover:bg-white"
-                    }`}
-                  >
-                    <div className="grid h-14 w-full place-items-center">
-                      <IconGlyph nodes={activeIcon.nodes} size={42} color={color} styleLevel={lv.id} />
-                    </div>
-                    <span className="mt-2 text-xs font-semibold text-slate-900">{lv.label}</span>
-                    <span className="mt-0.5 text-[11px] text-slate-400">{lv.tag}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Action Bar + Multi-Style Original Preview Pills */}
-          {activeIcon && (
-            <div className="mt-4 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-3.5 sm:flex-row sm:items-center">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
-                  Packs
+            <>
+              <div className="grid-fade relative mt-3 grid h-48 place-items-center overflow-hidden rounded-xl border border-line bg-bg sm:h-56">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0"
+                  style={{ background: `radial-gradient(14rem 10rem at 50% 50%, ${color}26, transparent 70%)` }}
+                />
+                <IconGlyph nodes={activeIcon.nodes} size={112} color={color} styleLevel={level} className="relative" />
+                <span className="absolute bottom-3 left-3 font-mono text-[11px] text-subtle">
+                  {activeIcon.slug} · {activeLevel.label}
                 </span>
-                {packSamples.map((p) => (
-                  <Link
-                    key={p.slug}
-                    href={`/asset/${p.slug}/`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-blue-400"
-                  >
-                    <PackIconGlyph item={p} size={18} />
-                    <span>{p.styleLabel}</span>
-                  </Link>
-                ))}
+                <div className="absolute right-3 top-3 flex items-center gap-1.5">
+                  {SWATCHES.map((s) => (
+                    <button
+                      key={s.hex}
+                      type="button"
+                      aria-label={`Colour ${s.name}`}
+                      aria-pressed={color === s.hex}
+                      onClick={() => setColor(s.hex)}
+                      className={`h-6 w-6 rounded-full border-2 transition ${
+                        color === s.hex ? "scale-110 border-white" : "border-transparent hover:scale-105"
+                      }`}
+                      style={{ backgroundColor: s.hex }}
+                    />
+                  ))}
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void handleCopy("svg")}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
-                >
-                  {copied === "svg" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied === "svg" ? "Copied SVG" : "Copy SVG"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleCopy("jsx")}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-blue-400"
-                >
-                  {copied === "jsx" ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied === "jsx" ? "Copied JSX" : "React JSX"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    exportPng(
-                      buildSvgMarkup(activeIcon, { size: 512, strokeWidth: 2, color, styleLevel: level }),
-                      `${activeIcon.slug}-${level}.png`,
-                      512
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-blue-400"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  512px PNG
-                </button>
+              <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {LEVELS.map((lv) => {
+                  const selected = lv.id === level;
+                  return (
+                    <button
+                      key={lv.id}
+                      type="button"
+                      onClick={() => setLevel(lv.id)}
+                      aria-pressed={selected}
+                      className={`flex flex-col items-center rounded-xl border px-1 py-2.5 text-center transition ${
+                        selected ? "border-accent/70 bg-accent/10" : "border-line bg-white/[0.02] hover:border-line-strong"
+                      }`}
+                    >
+                      <span className="grid h-9 place-items-center">
+                        <IconGlyph nodes={activeIcon.nodes} size={30} color={color} styleLevel={lv.id} />
+                      </span>
+                      <span className="mt-1.5 text-[11px] font-semibold text-fg">{lv.label}</span>
+                      <span className="text-[10px] text-subtle">{lv.tag}</span>
+                    </button>
+                  );
+                })}
               </div>
-            </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-3 border-t border-line pt-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleCopy("svg")}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-white transition hover:bg-accent/90"
+                  >
+                    {copied === "svg" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied === "svg" ? "Copied SVG" : "Copy SVG"}
+                  </button>
+                  <button type="button" onClick={() => void handleCopy("jsx")} className={btn}>
+                    {copied === "jsx" ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied === "jsx" ? "Copied JSX" : "React JSX"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      exportPng(
+                        buildSvgMarkup(activeIcon, { size: 512, strokeWidth: 2, color, styleLevel: level }),
+                        `${activeIcon.slug}-${level}.png`,
+                        512
+                      )
+                    }
+                    className={btn}
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    512px PNG
+                  </button>
+                </div>
+
+                <div className="ml-auto flex items-center gap-1.5">
+                  <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-subtle xl:hidden">Packs</span>
+                  {packSamples.map((p) => (
+                    <Link
+                      key={p.slug}
+                      href={`/asset/${p.slug}/`}
+                      title={`${p.styleLabel} pack`}
+                      aria-label={`${p.styleLabel} pack icon`}
+                      className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-white/[0.03] transition hover:border-accent/60"
+                    >
+                      <PackIconGlyph item={p} size={22} />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
         </div>
       </div>

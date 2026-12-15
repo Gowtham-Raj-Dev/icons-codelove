@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import {
   ALL_ASSETS,
+  BROWSE_ASSETS,
   CATEGORIES,
   COMPONENT_ASSETS,
   CUSTOM_PACK_ICONS,
@@ -14,36 +15,43 @@ import type { AssetKind, DesignStyleLevel } from "@/lib/catalog/types";
 import { AssetCard } from "./AssetCard";
 import { CustomSelect } from "./CustomSelect";
 
-const PAGE_SIZE = 72;
+const PAGE_SIZE = 240;
+const BLOCK_PAGE_SIZE = 48;
 const COLOR_OPTIONS = [
-  { value: "#0f172a", label: "Slate Ink (#0F172A)" },
-  { value: "#2563eb", label: "Blueprint Blue (#2563EB)" },
-  { value: "#059669", label: "Emerald (#059669)" },
-  { value: "#7c3aed", label: "Violet (#7C3AED)" },
-  { value: "#d97706", label: "Amber (#D97706)" },
-  { value: "#e11d48", label: "Crimson (#E11D48)" },
+  { value: "currentColor", label: "Color: currentColor" },
+  { value: "#4f8cff", label: "Electric Blue (#4F8CFF)" },
+  { value: "#8b5cf6", label: "Violet (#8B5CF6)" },
+  { value: "#10b981", label: "Emerald (#10B981)" },
+  { value: "#f59e0b", label: "Amber (#F59E0B)" },
+  { value: "#f43f5e", label: "Crimson (#F43F5E)" },
 ];
+
+const fmt = (n: number) => n.toLocaleString("en-US");
 
 export function AssetExplorer({
   initialKind = "all",
   initialCategory = "all",
-  title = `Explore ${ALL_ASSETS.length.toLocaleString("en-US")}+ Free Icons, Multi-Style Packs & UI Blocks`,
+  eyebrow = "Asset library",
+  title = `Explore ${fmt(ALL_ASSETS.length)}+ Free Icons, Multi-Style Packs & UI Blocks`,
+  intro = "Pick a style, colour and stroke once and the whole grid follows. Click any icon to open it, or hover to copy.",
 }: {
   initialKind?: AssetKind | "all";
   initialCategory?: string;
+  eyebrow?: string;
   title?: string;
+  intro?: string;
 }) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<AssetKind | "all">(initialKind);
   const [category, setCategory] = useState(initialCategory);
   const [stroke, setStroke] = useState(2);
-  const [color, setColor] = useState("#0f172a");
+  const [color, setColor] = useState("currentColor");
   const [styleLevel, setStyleLevel] = useState<DesignStyleLevel>("outline");
   const [limit, setLimit] = useState(PAGE_SIZE);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return ALL_ASSETS.filter((item) => {
+    return BROWSE_ASSETS.filter((item) => {
       if (kind !== "all" && item.kind !== kind) return false;
       if (category !== "all" && item.category !== category) return false;
       if (!q) return true;
@@ -56,7 +64,9 @@ export function AssetExplorer({
     });
   }, [query, kind, category]);
 
-  const visible = filtered.slice(0, limit);
+  const blocksOnly = kind === "component" || category === "components";
+  const pageSize = blocksOnly ? BLOCK_PAGE_SIZE : PAGE_SIZE;
+  const visible = filtered.slice(0, blocksOnly ? Math.min(limit, Math.ceil(limit / PAGE_SIZE) * BLOCK_PAGE_SIZE) : limit);
 
   const handleKindChange = (next: AssetKind | "all") => {
     setKind(next);
@@ -64,27 +74,31 @@ export function AssetExplorer({
     setLimit(PAGE_SIZE);
   };
 
+  const reset = () => {
+    setQuery("");
+    setKind("all");
+    setCategory("all");
+    setLimit(PAGE_SIZE);
+  };
+
   return (
-    <section id="explorer" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+    <section id="explorer" className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 sm:py-24">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div className="min-w-0">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-blue-600">
-            Asset library
-          </span>
-          <h2 className="mt-2 text-2xl font-bold text-slate-950 sm:text-[2rem]">
-            {title}
-          </h2>
+        <div className="min-w-0 max-w-3xl">
+          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">{eyebrow}</span>
+          <h2 className="mt-3 text-[1.75rem] font-bold leading-tight text-fg sm:text-4xl">{title}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{intro}</p>
         </div>
-        <p className="shrink-0 font-mono text-xs text-slate-500">
-          <span className="text-slate-900">{visible.length.toLocaleString("en-US")}</span> of {filtered.length.toLocaleString("en-US")} assets
+        <p className="shrink-0 font-mono text-xs text-subtle">
+          <span className="text-fg">{fmt(visible.length)}</span> of {fmt(filtered.length)} assets
         </p>
       </div>
 
-      {/* Sticky Full-Width Command Dock */}
-      <div className="mt-8 rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-sm shadow-slate-900/[0.03] backdrop-blur sm:p-4 lg:sticky lg:top-[4.5rem] lg:z-30">
-        <div className="grid gap-3 lg:grid-cols-12">
-          <div className="relative lg:col-span-5">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      {/* Filter bar */}
+      <div className="mt-8 rounded-2xl border border-line bg-surface/90 p-3 backdrop-blur-md sm:p-3.5 lg:sticky lg:top-[4.25rem] lg:z-30">
+        <div className="grid gap-2.5 lg:grid-cols-12">
+          <div className="relative lg:col-span-4">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
             <input
               type="search"
               value={query}
@@ -92,12 +106,13 @@ export function AssetExplorer({
                 setQuery(e.target.value);
                 setLimit(PAGE_SIZE);
               }}
-              placeholder="Search icons, loaders, buttons..."
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
+              placeholder={`Search ${fmt(ALL_ASSETS.length)} icons, loaders, buttons…`}
+              aria-label="Search assets"
+              className="h-10 w-full rounded-xl border border-line bg-bg/60 pl-10 pr-4 text-sm text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:col-span-7">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:col-span-8">
             <CustomSelect
               value={category}
               onChange={(v) => {
@@ -113,19 +128,15 @@ export function AssetExplorer({
               value={styleLevel}
               onChange={(v) => setStyleLevel(v as DesignStyleLevel)}
               options={[
-                { value: "outline", label: "Level: Outline" },
-                { value: "duotone", label: "Level: Duotone" },
-                { value: "solid", label: "Level: Solid Block" },
-                { value: "squircle", label: "Level: Gradient App" },
-                { value: "brutal", label: "Level: Neobrutal" },
-                { value: "terminal", label: "Level: Terminal Neon" },
+                { value: "outline", label: "Style: Outline" },
+                { value: "duotone", label: "Style: Duotone" },
+                { value: "solid", label: "Style: Solid Block" },
+                { value: "squircle", label: "Style: Gradient App" },
+                { value: "brutal", label: "Style: Neobrutal" },
+                { value: "terminal", label: "Style: Terminal Neon" },
               ]}
             />
-            <CustomSelect
-              value={color}
-              onChange={setColor}
-              options={COLOR_OPTIONS}
-            />
+            <CustomSelect value={color} onChange={setColor} options={COLOR_OPTIONS} />
             <CustomSelect
               value={String(stroke)}
               onChange={(v) => setStroke(Number(v))}
@@ -139,17 +150,17 @@ export function AssetExplorer({
           </div>
         </div>
 
-        {/* Horizontal scrollable Kind + Style Pack Pills */}
-        <div className="scroll-thin -mx-3.5 mt-3 flex items-center gap-1.5 overflow-x-auto border-t border-slate-100 px-3.5 pb-1 pt-3 sm:-mx-4 sm:px-4">
-          <span className="inline-flex shrink-0 items-center gap-1 pr-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+        {/* Type + collection chips */}
+        <div className="scroll-thin -mx-3 mt-3 flex items-center gap-1.5 overflow-x-auto border-t border-line px-3 pb-1 pt-3 sm:-mx-3.5 sm:px-3.5">
+          <span className="inline-flex shrink-0 items-center gap-1 pr-1 text-[11px] font-semibold uppercase tracking-wider text-subtle">
             <SlidersHorizontal className="h-3 w-3" />
             Type
           </span>
           {(
             [
-              ["all", `All (${ALL_ASSETS.length.toLocaleString("en-US")})`],
+              ["all", `All (${fmt(ALL_ASSETS.length)})`],
+              ["icon", `Vector Icons (${fmt(ICON_ASSETS.length)})`],
               ["pack-icon", `Multi-Style Packs (${CUSTOM_PACK_ICONS.length})`],
-              ["icon", `Vector Icons (${ICON_ASSETS.length.toLocaleString("en-US")})`],
               ["loader", `CSS Loaders (${LOADER_ASSETS.length})`],
               ["component", `UI Blocks (${COMPONENT_ASSETS.length})`],
             ] as const
@@ -158,30 +169,30 @@ export function AssetExplorer({
               key={val}
               type="button"
               onClick={() => handleKindChange(val)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                kind === val
-                  ? "bg-slate-950 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
+              className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-semibold transition ${
+                kind === val ? "bg-white text-bg" : "bg-white/[0.05] text-muted hover:bg-white/10 hover:text-fg"
               }`}
             >
               {label}
             </button>
           ))}
 
+          <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-line-strong" />
+
           {CATEGORIES.filter((c) => kind === "all" || c.kind === kind)
-            .slice(0, 12)
+            .slice(0, 16)
             .map((cat) => (
               <button
                 key={cat.slug}
                 type="button"
                 onClick={() => {
-                  setCategory(cat.slug);
+                  setCategory(category === cat.slug ? "all" : cat.slug);
                   setLimit(PAGE_SIZE);
                 }}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                className={`h-8 shrink-0 rounded-full border px-3 text-xs font-medium transition ${
                   category === cat.slug
-                    ? "border-blue-600 bg-blue-50 text-blue-700"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    ? "border-accent/70 bg-accent/15 text-fg"
+                    : "border-line bg-transparent text-muted hover:border-line-strong hover:text-fg"
                 }`}
               >
                 {cat.label}
@@ -190,28 +201,24 @@ export function AssetExplorer({
         </div>
       </div>
 
-      {/* Cards Bento Matrix */}
       {visible.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-sm font-bold text-slate-900">No assets matched &ldquo;{query}&rdquo;</p>
+        <div className="mt-8 rounded-2xl border border-dashed border-line-strong bg-surface/60 p-12 text-center">
+          <p className="text-sm font-semibold text-fg">No assets matched &ldquo;{query}&rdquo;</p>
           <button
             type="button"
-            onClick={() => {
-              setQuery("");
-              setKind("all");
-              setCategory("all");
-            }}
-            className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+            onClick={reset}
+            className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-5 text-xs font-semibold text-bg hover:bg-white/90"
           >
-            Reset Filters
+            <X className="h-3.5 w-3.5" />
+            Reset filters
           </button>
         </div>
       ) : (
         <div
-          className={`mt-6 grid gap-2.5 sm:gap-3.5 ${
-            kind === "component"
-              ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-              : "grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6"
+          className={`mt-5 grid ${
+            blocksOnly
+              ? "grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              : "grid-flow-row-dense grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10"
           }`}
         >
           {visible.map((item) => (
@@ -221,19 +228,21 @@ export function AssetExplorer({
               strokeWidth={stroke}
               color={color}
               styleLevel={styleLevel}
+              large={blocksOnly}
             />
           ))}
         </div>
       )}
 
       {visible.length < filtered.length && (
-        <div className="mt-8 flex justify-center">
+        <div className="mt-10 flex justify-center">
           <button
             type="button"
             onClick={() => setLimit((n) => n + PAGE_SIZE)}
-            className="rounded-full border border-slate-300 bg-white px-7 py-3 text-sm font-semibold text-slate-900 shadow-xs transition hover:border-blue-500 hover:text-blue-700"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-7 text-sm font-semibold text-fg transition hover:border-accent hover:bg-elevated"
           >
-            Load more <span className="ml-1 font-mono text-xs text-slate-400">+{(filtered.length - visible.length).toLocaleString("en-US")}</span>
+            Load {fmt(Math.min(pageSize, filtered.length - visible.length))} more
+            <span className="font-mono text-xs text-subtle">{fmt(filtered.length - visible.length)} left</span>
           </button>
         </div>
       )}

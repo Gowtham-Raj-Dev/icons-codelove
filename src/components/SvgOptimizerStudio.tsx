@@ -100,28 +100,28 @@ export function SvgOptimizerStudio() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-[1240px] px-4 pb-8 pt-10 sm:px-6 sm:pt-16">
       <div className="max-w-2xl">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 font-mono text-[11px] font-semibold text-blue-700 ring-1 ring-blue-200">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-3 py-1 text-xs font-semibold text-accent">
           <Sparkles className="h-3.5 w-3.5" />
           100% Client-Side Vector Studio
         </span>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="mt-5 text-[2.1rem] font-extrabold text-fg sm:text-5xl">
           SVG Optimizer, React JSX &amp; Data URI Studio
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Paste any Figma/Illustrator SVG markup or upload a `.svg` file to strip bloat, convert camelCase React JSX, generate CSS background Data URIs, and export crisp PNGs.
+        <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+          Paste any Figma/Illustrator SVG markup or upload a .svg file to strip bloat, convert camelCase React JSX, generate CSS background Data URIs, and export crisp PNGs.
         </p>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:col-span-6">
+        <div className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-5 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-            <span className="font-mono text-xs font-bold uppercase text-slate-500">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-subtle">
               Input SVG ({rawBytes} B)
             </span>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-400">
-              <FileUp className="h-3.5 w-3.5 text-blue-600" />
+            <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-xs font-semibold text-fg transition hover:border-accent hover:bg-white/5">
+              <FileUp className="h-3.5 w-3.5 text-accent" />
               Upload .SVG
               <input
                 type="file"
@@ -138,44 +138,44 @@ export function SvgOptimizerStudio() {
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            rows={10}
+            rows={14}
             spellCheck={false}
-            className="w-full rounded-xl border border-slate-200 bg-slate-950 p-3.5 font-mono text-xs leading-relaxed text-slate-200 focus:border-blue-600 focus:outline-none"
+            className="w-full scroll-thin rounded-xl border border-line bg-bg p-3.5 font-mono text-xs leading-relaxed text-muted focus:border-accent focus:text-fg focus:outline-none"
           />
 
-          <div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold text-slate-700">
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-xs font-medium text-muted">
             <label className="inline-flex items-center gap-2">
-              <input type="checkbox" checked={stripComments} onChange={(e) => setStripComments(e.target.checked)} className="accent-blue-600" />
+              <input type="checkbox" checked={stripComments} onChange={(e) => setStripComments(e.target.checked)} className="h-4 w-4 accent-[#4f8cff]" />
               Strip XML &amp; metadata
             </label>
             <label className="inline-flex items-center gap-2">
-              <input type="checkbox" checked={compactNumbers} onChange={(e) => setCompactNumbers(e.target.checked)} className="accent-blue-600" />
+              <input type="checkbox" checked={compactNumbers} onChange={(e) => setCompactNumbers(e.target.checked)} className="h-4 w-4 accent-[#4f8cff]" />
               Trim coordinates (2dp)
             </label>
             <label className="inline-flex items-center gap-2">
-              <input type="checkbox" checked={currentColor} onChange={(e) => setCurrentColor(e.target.checked)} className="accent-blue-600" />
+              <input type="checkbox" checked={currentColor} onChange={(e) => setCurrentColor(e.target.checked)} className="h-4 w-4 accent-[#4f8cff]" />
               Use currentColor
             </label>
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 lg:col-span-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-6">
+          <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
             <div className="flex items-center justify-between pb-3">
-              <span className="font-mono text-xs font-bold uppercase text-slate-500">Live Render</span>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-700">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-subtle">Live Render</span>
+              <span className="rounded-full bg-ok/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-ok">
                 {minBytes} B ({savedPct}% smaller)
               </span>
             </div>
             <div
-              className="grid h-40 place-items-center rounded-xl border border-slate-200 bg-slate-50 [&>svg]:max-h-24 [&>svg]:max-w-24"
+              className="grid h-44 place-items-center rounded-xl border border-line bg-artboard [&>svg]:max-h-24 [&>svg]:max-w-24"
               dangerouslySetInnerHTML={{ __html: optimized }}
             />
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-              <div className="flex gap-1 rounded-xl bg-slate-100 p-1">
+              <div className="flex gap-1 rounded-full border border-line bg-bg/60 p-0.5">
                 {(
                   [
                     ["svg", "Minified SVG"],
@@ -187,8 +187,8 @@ export function SvgOptimizerStudio() {
                     key={k}
                     type="button"
                     onClick={() => setTab(k)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                      tab === k ? "bg-white text-slate-950 shadow-2xs" : "text-slate-600"
+                    className={`h-8 rounded-full px-3 text-xs font-semibold transition ${
+                      tab === k ? "bg-white text-bg" : "text-muted hover:text-fg"
                     }`}
                   >
                     {lbl}
@@ -198,14 +198,14 @@ export function SvgOptimizerStudio() {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold text-white transition hover:bg-accent/90"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
 
-            <pre className="max-h-40 overflow-auto rounded-xl bg-slate-950 p-3 font-mono text-xs text-slate-200">
+            <pre className="scroll-thin max-h-48 overflow-auto rounded-xl border border-line bg-bg p-3.5 font-mono text-xs text-muted">
               {outputText}
             </pre>
 
@@ -215,7 +215,7 @@ export function SvgOptimizerStudio() {
                   key={px}
                   type="button"
                   onClick={() => downloadPng(px)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-blue-400"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-xs font-semibold text-fg transition hover:border-accent hover:bg-white/5"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Export {px}px PNG

@@ -18,7 +18,7 @@ export default function NotFound() {
       }}
     >
       <div style={{ maxWidth: 460 }}>
-        <p style={{ fontSize: 64, fontWeight: 800, lineHeight: 1, margin: "0 0 12px", color: "#2563eb" }}>
+        <p style={{ fontSize: 64, fontWeight: 800, lineHeight: 1, margin: "0 0 12px", color: "#4f8cff" }}>
           404
         </p>
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: "0 0 10px" }}>
@@ -27,7 +27,7 @@ export default function NotFound() {
         <p style={{ fontSize: 15, opacity: 0.78, margin: 0, lineHeight: 1.6 }}>
           The page you are looking for on VectorIcons doesn&apos;t exist or may have moved.
         </p>
-        <NotFoundRedirect />
+        <NotFoundRedirect accent="#4f8cff" />
       </div>
     </main>
   );
