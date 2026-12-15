@@ -114,7 +114,7 @@ export function AssetExplorer({
       </div>
 
       {/* Filter bar */}
-      <div className="mt-8 rounded-2xl border border-line bg-surface/90 p-3 backdrop-blur-md sm:p-3.5 lg:sticky lg:top-[4.25rem] lg:z-30">
+      <div className="mt-8 rounded-2xl border border-line bg-surface/90 p-3 backdrop-blur-md sm:p-3.5 lg:sticky lg:top-[4.75rem] lg:z-30">
         <div className="grid gap-2.5 lg:grid-cols-12">
           <div className="relative lg:col-span-4">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />

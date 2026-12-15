@@ -25,9 +25,8 @@ export function Header() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-line">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-bg/80 backdrop-blur-xl" />
-      <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-50 w-full border-b border-line-strong bg-bg shadow-[0_8px_24px_-12px_rgb(0_0_0/0.8)]">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" aria-label="VectorIcons Home" className="shrink-0">
           <Logo />
         </Link>
@@ -71,7 +70,7 @@ export function Header() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-14 z-50 overflow-y-auto border-t border-line bg-bg p-4 lg:hidden">
+        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-16 z-50 overflow-y-auto border-t border-line bg-bg p-4 lg:hidden">
           <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-subtle">Navigation</p>
           <div className="grid gap-1.5">
             {NAV_LINKS.map((item) => (
